@@ -82,6 +82,18 @@
       background-color: var(--theme-primary) !important;
       color: var(--theme-text) !important;
     }
+    .task-menu-dropdown {
+      border-color: var(--theme-primary) !important;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.16), 0 0 0 1px color-mix(in srgb, var(--theme-primary) 45%, transparent);
+    }
+    .task-menu-item:hover {
+      background-color: var(--theme-soft);
+      color: #14213D;
+    }
+    html.dark .task-menu-item:hover {
+      background-color: color-mix(in srgb, var(--theme-primary) 26%, #1E293B);
+      color: #F8FAFC;
+    }
     .theme-mobile-active {
       background-color: var(--theme-soft) !important;
       color: #14213D !important;
@@ -747,23 +759,18 @@
             </div>
           </div>
 
-          <!-- Subject Selector Pills -->
+          <!-- All-Subjects Selector & GPA Summary List -->
           <div class="pt-2 border-t border-cardBorder space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-muted">เลือกรายวิชาที่ต้องการคำนวณ:</span>
               <button type="button" onclick="toggleAllSubjectsGpaDrawer()" class="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1">
                 <span>📊 สรุปเกรด & หน่วยกิตทุกวิชา</span>
-                <span id="gpa-drawer-arrow">▼</span>
+                <span id="gpa-drawer-arrow">▲</span>
               </button>
             </div>
-            <div id="grade-subject-pills" class="flex flex-wrap items-center gap-2 pt-0.5">
-              <!-- Populated by JS -->
+            <div id="all-subjects-gpa-drawer" class="pt-1">
+              <div id="all-subjects-gpa-list" class="divide-y divide-cardBorder"></div>
             </div>
-          </div>
-
-          <!-- Collapsible All-Subjects GPA Summary Table -->
-          <div id="all-subjects-gpa-drawer" class="hidden pt-2 border-t border-cardBorder">
-            <div id="all-subjects-gpa-list" class="divide-y divide-cardBorder"></div>
           </div>
         </div>
 
@@ -805,7 +812,7 @@
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <button type="button" onclick="openGradeScaleModal()" class="theme-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold border border-black/10 shadow-2xs transition active:scale-95 flex items-center gap-1.5">
                   <span>⚖️ เกณฑ์ตัดเกรด</span>
-                  <span id="btn-scale-summary-tag" class="px-1.5 py-0.2 rounded bg-white/80 text-[#14213D] text-[10px]">A≥80</span>
+                  <span id="btn-scale-summary-tag" class="px-1.5 py-0.5 rounded bg-white/80 text-[#14213D] text-[10px]">A≥80</span>
                 </button>
                 <button type="button" id="btn-delete-custom-grade-subj" onclick="deleteActiveCustomGradeSubject()" class="hidden px-3 py-2 rounded-xl border border-[#8B1230]/40 bg-[#FBE4E8]/70 hover:bg-[#FBE4E8] text-[#8B1230] text-xs font-bold transition">
                   🗑️ ลบวิชานี้
@@ -1155,7 +1162,7 @@
         <button data-tab="list" onclick="switchTab('list')" class="tab-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition relative">
           <span class="text-base leading-tight">📋</span>
           <span class="mt-0.5">รายการงาน</span>
-          <span id="badge-list-mobile" class="absolute top-0.5 right-2 px-1.5 py-0.2 text-[9px] rounded-full bg-[#8B1230] text-white font-bold">0</span>
+          <span id="badge-list-mobile" class="absolute top-0.5 right-2 px-1.5 py-0.5 text-[9px] rounded-full bg-[#8B1230] text-white font-bold">0</span>
         </button>
         <button data-tab="schedule" onclick="switchTab('schedule')" class="tab-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
           <span class="text-base leading-tight">📅</span>
@@ -1659,6 +1666,7 @@
     let editingCourseId = null;
     let currentTab = 'list';
     let selectedSubjectFilter = 'ALL';
+    let isSubjectFilterExpanded = false;
     let selectedTaskCategory = 'homework';
     let notifPrefs = { autoPopup: true, sound: true };
     let activeDateYMD = '';
@@ -2199,6 +2207,44 @@
       return `วัน${THAI_DOW[dateObj.getDay()]}ที่ ${dateObj.getDate()} ${THAI_MON[dateObj.getMonth()]} ${dateObj.getFullYear() + 543}`;
     }
 
+    function formatEnglishSubjectName(fullName) {
+      const stripped = String(fullName || '')
+        .replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)/g, '')
+        .replace(/[\u0E00-\u0E7F]+/g, '')
+        .replace(/\(\s*\)/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      return /[a-zA-Z]{2,}/.test(stripped) ? stripped : String(fullName || '');
+    }
+
+    function closeAllTaskActionMenus() {
+      document.querySelectorAll('.task-menu-dropdown').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.task-menu-trigger').forEach(btn => {
+        btn.classList.remove('theme-pill-active', 'border-black/20', 'shadow-xs');
+        btn.classList.add('bg-pageBg', 'border-cardBorder', 'text-[#14213D]');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function toggleTaskActionMenu(event, button) {
+      if (event) event.stopPropagation();
+      const dropdown = button.nextElementSibling;
+      const isHidden = dropdown.classList.contains('hidden');
+      closeAllTaskActionMenus();
+      if (isHidden) {
+        dropdown.classList.remove('hidden');
+        button.classList.remove('bg-pageBg', 'border-cardBorder', 'text-[#14213D]');
+        button.classList.add('theme-pill-active', 'border-black/20', 'shadow-xs');
+        button.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.task-action-menu-wrapper')) {
+        closeAllTaskActionMenus();
+      }
+    });
+
     function getTileLabel(days) {
       if (days === null || days === undefined || Number.isNaN(days)) return 'ไม่กำหนดวัน';
       if (days < 0) return `เลย ${-days} วัน`;
@@ -2237,6 +2283,11 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeHexColor(color, fallback = '#E3E6EC') {
+      const val = String(color || '').trim();
+      return /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(val) ? val : fallback;
     }
 
     function copyTextToClipboardUniversal(text, successMsg) {
@@ -2413,6 +2464,11 @@
       renderAll();
     }
 
+    function toggleSubjectFilterExpand(forceState) {
+      isSubjectFilterExpanded = typeof forceState === 'boolean' ? forceState : !isSubjectFilterExpanded;
+      renderSubjectFilterBar();
+    }
+
     function renderSubjectFilterBar() {
       const bar = document.getElementById('subject-filter-bar');
       if (!bar) return;
@@ -2435,43 +2491,70 @@
       let html = `
         <button type="button" onclick="setSubjectFilter('ALL')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${isAllActive ? 'theme-pill-active border-black/15 shadow-2xs' : 'bg-pageBg border-cardBorder text-[#14213D] hover:bg-slate-200/70'}">
           <span>ทั้งหมด</span>
-          <span class="px-1.5 py-0.2 rounded-full text-[11px] bg-white/80 text-[#14213D]">${allCount}</span>
+          <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-white/80 text-[#14213D]">${allCount}</span>
         </button>
       `;
 
-      const formatShortEngName = (fullName) => {
-        const stripped = String(fullName || '')
-          .replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)/g, '')
-          .replace(/[\u0E00-\u0E7F]+/g, '')
-          .replace(/\s{2,}/g, ' ')
-          .trim();
-        return /[a-zA-Z]{2,}/.test(stripped) ? stripped : String(fullName || '');
-      };
+      const combinedSubjects = [
+        ...uniqueCourses.map(c => ({
+          name: c.name,
+          bg: c.bg,
+          fg: c.fg,
+          dot: c.dot,
+          isCourse: true,
+          count: activeItems.filter(it => it.subject === c.name).length
+        })),
+        ...extraSubjects.map(name => ({
+          name,
+          bg: null,
+          fg: null,
+          dot: null,
+          isCourse: false,
+          count: activeItems.filter(it => it.subject === name).length
+        }))
+      ];
 
-      uniqueCourses.forEach(c => {
-        const count = activeItems.filter(it => it.subject === c.name).length;
-        const active = selectedSubjectFilter === c.name;
-        const shortName = formatShortEngName(c.name);
-        html += `
-          <button type="button" data-subj="${escapeHTML(c.name)}" onclick="setSubjectFilter(this.dataset.subj)" class="max-w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${active ? 'ring-2 ring-[#14213D] dark:ring-white shadow-2xs' : 'opacity-90 hover:opacity-100'}" style="background:${c.bg}; color:${c.fg}; border-color:${c.dot}40;">
-            <span class="w-2 h-2 rounded-full shrink-0" style="background:${c.dot};"></span>
-            <span class="break-words leading-snug">${escapeHTML(shortName)}</span>
-            <span class="shrink-0 px-1.5 py-0.2 rounded-full text-[11px] bg-white/85 text-[#14213D]">${count}</span>
-          </button>
-        `;
+      combinedSubjects.sort((a, b) => b.count - a.count);
+
+      const hasMore = combinedSubjects.length > 3;
+      const visibleSubjects = isSubjectFilterExpanded ? combinedSubjects : combinedSubjects.slice(0, 3);
+
+      visibleSubjects.forEach(item => {
+        const active = selectedSubjectFilter === item.name;
+        const shortName = formatEnglishSubjectName(item.name);
+        if (item.isCourse) {
+          html += `
+            <button type="button" data-subj="${escapeHTML(item.name)}" onclick="setSubjectFilter(this.dataset.subj)" class="max-w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${active ? 'ring-2 ring-[#14213D] dark:ring-white shadow-2xs' : 'opacity-90 hover:opacity-100'}" style="background:${sanitizeHexColor(item.bg, '#D5F0EC')}; color:${sanitizeHexColor(item.fg, '#0B4F48')}; border-color:${sanitizeHexColor(item.dot, '#0F766E')}40;">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${sanitizeHexColor(item.dot, '#0F766E')};"></span>
+              <span class="break-words leading-snug">${escapeHTML(shortName)}</span>
+              <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] bg-white/85 text-[#14213D]">${item.count}</span>
+            </button>
+          `;
+        } else {
+          html += `
+            <button type="button" data-subj="${escapeHTML(item.name)}" onclick="setSubjectFilter(this.dataset.subj)" class="max-w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${active ? 'theme-pill-active border-black/15' : 'bg-pageBg border-cardBorder text-[#14213D]'}">
+              <span class="break-words leading-snug">${escapeHTML(shortName)}</span>
+              <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] bg-white/85 text-[#14213D]">${item.count}</span>
+            </button>
+          `;
+        }
       });
 
-      extraSubjects.forEach(name => {
-        const count = activeItems.filter(it => it.subject === name).length;
-        const active = selectedSubjectFilter === name;
-        const shortName = formatShortEngName(name);
-        html += `
-          <button type="button" data-subj="${escapeHTML(name)}" onclick="setSubjectFilter(this.dataset.subj)" class="max-w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${active ? 'theme-pill-active border-black/15' : 'bg-pageBg border-cardBorder text-[#14213D]'}">
-            <span class="break-words leading-snug">${escapeHTML(shortName)}</span>
-            <span class="shrink-0 px-1.5 py-0.2 rounded-full text-[11px] bg-white/85 text-[#14213D]">${count}</span>
-          </button>
-        `;
-      });
+      if (hasMore) {
+        if (!isSubjectFilterExpanded) {
+          html += `
+            <button type="button" onclick="toggleSubjectFilterExpand(true)" title="แสดงวิชาทั้งหมด" aria-label="แสดงวิชาทั้งหมด" class="shrink-0 inline-flex items-center justify-center min-w-[34px] h-[30px] px-2.5 py-1.5 rounded-xl text-sm font-bold border border-cardBorder bg-pageBg hover:bg-slate-200/80 text-[#14213D] transition active:scale-95">
+              +
+            </button>
+          `;
+        } else {
+          html += `
+            <button type="button" onclick="toggleSubjectFilterExpand(false)" title="ย่อรายวิชา" aria-label="ย่อรายวิชา" class="shrink-0 inline-flex items-center justify-center min-w-[34px] h-[30px] px-2.5 py-1.5 rounded-xl text-xs font-bold border border-cardBorder bg-pageBg hover:bg-slate-200/80 text-muted hover:text-[#14213D] transition active:scale-95">
+              −
+            </button>
+          `;
+        }
+      }
 
       bar.innerHTML = html;
     }
@@ -2562,7 +2645,8 @@
         sel.innerHTML = allNames.map(name => {
           const c = getCourseByName(name);
           const prefix = c.code !== 'TASK' ? `[${c.code}] ` : '';
-          return `<option value="${escapeHTML(name)}" style="background:${c.bg}; color:${c.fg}; font-weight:700;">● ${prefix}${escapeHTML(name)}</option>`;
+          const engName = formatEnglishSubjectName(name);
+          return `<option value="${escapeHTML(name)}" style="background:${sanitizeHexColor(c.bg, '#E3E6EC')}; color:${sanitizeHexColor(c.fg, '#2B3240')}; font-weight:700;">● ${prefix}${escapeHTML(engName)}</option>`;
         }).join('');
       }
 
@@ -2587,8 +2671,8 @@
         const scheduleSummary = matchingSlots.map(s => `${THAI_DOW[s.dow]} ${s.time}`).join(', ');
         const detailParts = [scheduleSummary, c.room, c.info].filter(Boolean).join(' | ');
         hintBox.innerHTML = `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-xs" style="background:${c.bg}; color:${c.fg};">
-            <span class="w-2 h-2 rounded-full" style="background:${c.dot};"></span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-xs" style="background:${sanitizeHexColor(c.bg, '#E3E6EC')}; color:${sanitizeHexColor(c.fg, '#2B3240')};">
+            <span class="w-2 h-2 rounded-full" style="background:${sanitizeHexColor(c.dot, '#475569')};"></span>
             ${escapeHTML(c.code)}
           </span>
           <span class="text-[#14213D] font-semibold">${escapeHTML(detailParts)}</span>
@@ -3464,7 +3548,7 @@
           return `
             <div class="rounded-xl border border-cardBorder bg-pageBg/70 p-2.5 text-xs space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-[#14213D] truncate">${catObj.icon} ${escapeHTML(it.subject)}</span>
+                <span class="font-bold text-[#14213D] truncate">${catObj.icon} ${escapeHTML(formatEnglishSubjectName(it.subject))}</span>
                 <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold ${isNew ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-slate-200 text-muted'}">
                   ${isNew ? 'ใหม่' : 'มีแล้ว'} · ${formatThaiShort(it.due)}
                 </span>
@@ -3557,15 +3641,10 @@
             const span = Math.max(1, maxEnd - h);
             const cardsHTML = blocks.map(block => {
               const roomLabel = block.room || 'ห้อง N/A';
-              const strippedThai = String(block.name || '')
-                .replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)/g, '')
-                .replace(/[\u0E00-\u0E7F]+/g, '')
-                .replace(/\s{2,}/g, ' ')
-                .trim();
-              const cleanName = /[a-zA-Z]{2,}/.test(strippedThai) ? strippedThai : (block.name || '');
+              const engCourseName = formatEnglishSubjectName(block.name || '');
               return `
-                <div class="rounded-xl px-3 py-2.5 min-h-[64px] flex flex-col justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]" style="background:${block.bg}; color:${block.fg};">
-                  <div class="font-bold text-xs leading-snug break-words">${escapeHTML(cleanName)}</div>
+                <div class="rounded-xl px-3 py-2.5 min-h-[64px] flex flex-col justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]" style="background:${sanitizeHexColor(block.bg, '#D5F0EC')}; color:${sanitizeHexColor(block.fg, '#0B4F48')};">
+                  <div class="font-bold text-xs leading-snug break-words">${escapeHTML(engCourseName)}</div>
                   <div class="text-[11px] opacity-85 mt-0.5 leading-tight break-words">${escapeHTML(roomLabel)}</div>
                 </div>
               `;
@@ -3588,6 +3667,8 @@
       const course = getCourseByName(item.subject);
       const catObj = getCategoryObj(item.category);
       const isReady = Boolean(item.readyToSubmit);
+      const engSubject = formatEnglishSubjectName(item.subject);
+      const safeId = escapeHTML(item.id);
 
       let tileBg, tileFg, borderStyle;
       if (tier === 'overdue') {
@@ -3598,7 +3679,7 @@
         tileBg = '#E0E7FF';
         tileFg = '#3730A3';
         borderStyle = isReady ? 'border-amber-400' : 'border-indigo-200';
-      } else if (days === 0) {
+      } else if (days === 0 || days === 1) {
         tileBg = '#FBE4E8';
         tileFg = '#8B1230';
         borderStyle = 'border-[#8B1230]/60';
@@ -3619,10 +3700,10 @@
         ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E] border border-amber-300">📦 รอส่ง</span>`
         : '';
       const readyBtnHTML = isReady
-        ? `<button onclick="toggleReadyToSubmit('${escapeHTML(item.id)}')" title="ทำเสร็จแล้ว แต่ยังไม่ได้ส่งงาน" class="px-3 py-2 rounded-xl border border-amber-500 bg-[#FEF3C7] hover:bg-amber-200 text-[#92400E] text-xs font-bold shadow-2xs transition active:scale-95">
+        ? `<button onclick="toggleReadyToSubmit('${safeId}')" title="ทำเสร็จแล้ว แต่ยังไม่ได้ส่งงาน" class="px-3 py-2 rounded-xl border border-amber-500 bg-[#FEF3C7] hover:bg-amber-200 text-[#92400E] text-xs font-bold shadow-2xs transition active:scale-95">
             ✓ รอส่ง
           </button>`
-        : `<button onclick="toggleReadyToSubmit('${escapeHTML(item.id)}')" title="กดเมื่อทำเสร็จแล้ว แต่ยังไม่ได้ส่งงาน" class="px-3 py-2 rounded-xl border border-amber-300 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] text-xs font-bold transition active:scale-95">
+        : `<button onclick="toggleReadyToSubmit('${safeId}')" title="กดเมื่อทำเสร็จแล้ว แต่ยังไม่ได้ส่งงาน" class="px-3 py-2 rounded-xl border border-amber-300 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] text-xs font-bold transition active:scale-95">
             📦 รอส่ง
           </button>`;
 
@@ -3637,11 +3718,11 @@
             <div class="flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
                 ${catBadgeHTML}
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold" style="background:${course.bg}; color:${course.fg};">
-                  <span class="w-2 h-2 rounded-full" style="background:${course.dot};"></span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold" style="background:${sanitizeHexColor(course.bg, '#E3E6EC')}; color:${sanitizeHexColor(course.fg, '#2B3240')};">
+                  <span class="w-2 h-2 rounded-full" style="background:${sanitizeHexColor(course.dot, '#475569')};"></span>
                   ${escapeHTML(course.code)}
                 </span>
-                <h4 class="text-sm sm:text-base font-bold text-[#14213D] truncate">${escapeHTML(item.subject)}</h4>
+                <h4 class="text-sm sm:text-base font-bold text-[#14213D] truncate">${escapeHTML(engSubject)}</h4>
                 ${readyBadgeHTML}
               </div>
               ${channelSubtitle}
@@ -3650,19 +3731,51 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
-            <button onclick="openGoogleCalendarForTask('${escapeHTML(item.id)}')" title="เพิ่มลง Google Calendar" class="px-2.5 py-2 rounded-xl border border-cardBorder bg-white hover:bg-amber-50 text-[#14213D] text-xs font-bold transition active:scale-95">
-              📅 ปฏิทิน
-            </button>
-            <button onclick="startEdit('${escapeHTML(item.id)}')" class="px-2.5 py-2 rounded-xl border border-cardBorder bg-white hover:bg-blue-50 text-blue-700 dark:text-blue-400 text-xs font-bold transition active:scale-95">
-              ✎ แก้ไข
-            </button>
             ${readyBtnHTML}
-            <button onclick="completeItem('${escapeHTML(item.id)}')" title="ส่งงานเรียบร้อยแล้ว" class="px-3.5 py-2 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white text-xs font-bold transition active:scale-95">
+            <button onclick="completeItem('${safeId}')" title="ส่งงานเรียบร้อยแล้ว" class="px-3.5 py-2 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white text-xs font-bold transition active:scale-95">
               ✓ เสร็จแล้ว
             </button>
-            <button onclick="deleteActiveItem('${escapeHTML(item.id)}')" title="ลบรายการนี้" class="px-2.5 py-2 rounded-xl border border-cardBorder bg-pageBg hover:bg-[#FBE4E8] text-[#8B1230] dark:text-rose-400 text-xs font-bold transition active:scale-95">
-              🗑️
-            </button>
+            <div class="relative inline-block text-left task-action-menu-wrapper">
+              <button
+                type="button"
+                onclick="toggleTaskActionMenu(event, this)"
+                aria-label="ตัวเลือกเพิ่มเติม"
+                aria-expanded="false"
+                title="ตัวเลือกเพิ่มเติม (ปฏิทิน / แก้ไข / ลบ)"
+                class="task-menu-trigger w-9 h-9 rounded-xl border border-cardBorder bg-pageBg hover:bg-slate-200/70 text-[#14213D] flex items-center justify-center transition active:scale-95"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                </svg>
+              </button>
+              <div class="task-menu-dropdown hidden absolute right-0 mt-1.5 w-36 origin-top-right rounded-xl bg-white border-2 z-30 overflow-hidden py-1">
+                <button
+                  type="button"
+                  onclick="closeAllTaskActionMenus(); openGoogleCalendarForTask('${safeId}')"
+                  class="task-menu-item w-full text-left px-3.5 py-2 text-xs font-bold text-[#14213D] flex items-center gap-2 transition"
+                >
+                  <span>📅</span>
+                  <span>ปฏิทิน</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="closeAllTaskActionMenus(); startEdit('${safeId}')"
+                  class="task-menu-item w-full text-left px-3.5 py-2 text-xs font-bold text-[#14213D] flex items-center gap-2 transition"
+                >
+                  <span>✎</span>
+                  <span>แก้ไข</span>
+                </button>
+                <div class="border-t border-slate-100 my-1"></div>
+                <button
+                  type="button"
+                  onclick="closeAllTaskActionMenus(); deleteActiveItem('${safeId}')"
+                  class="w-full text-left px-3.5 py-2 text-xs font-bold text-[#8B1230] dark:text-rose-400 hover:bg-[#FBE4E8] dark:hover:bg-rose-950/50 flex items-center gap-2 transition"
+                >
+                  <span>🗑️</span>
+                  <span>ลบ</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -3787,8 +3900,8 @@
           <div class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-pageBg/50">
             <div class="space-y-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold" style="background:${c.bg}; color:${c.fg};">
-                  <span class="w-2 h-2 rounded-full" style="background:${c.dot};"></span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold" style="background:${sanitizeHexColor(c.bg, '#E3E6EC')}; color:${sanitizeHexColor(c.fg, '#2B3240')};">
+                  <span class="w-2 h-2 rounded-full" style="background:${sanitizeHexColor(c.dot, '#475569')};"></span>
                   ${escapeHTML(c.code)}
                 </span>
                 <span class="font-bold text-sm text-[#14213D]">${escapeHTML(c.name)}</span>
@@ -3835,13 +3948,13 @@
               <div class="space-y-1 min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${catObj.badgeClass}">${catObj.icon} ${catObj.label}</span>
-                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background:${course.bg}; color:${course.fg};">
-                    <span class="w-1.5 h-1.5 rounded-full" style="background:${course.dot};"></span>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background:${sanitizeHexColor(course.bg, '#E3E6EC')}; color:${sanitizeHexColor(course.fg, '#2B3240')};">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background:${sanitizeHexColor(course.dot, '#475569')};"></span>
                     ${escapeHTML(course.code)}
                   </span>
                   ${statusBadge}
                 </div>
-                <h4 class="text-sm font-bold text-[#14213D]">${escapeHTML(h.subject)}</h4>
+                <h4 class="text-sm font-bold text-[#14213D]">${escapeHTML(formatEnglishSubjectName(h.subject))}</h4>
                 <p class="text-xs text-muted whitespace-pre-line-wrap">${escapeHTML(h.task)}</p>
               </div>
               <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
@@ -4220,7 +4333,7 @@
           let statusLabel, statusClass;
           if (it.days < 0) { statusLabel = `เลยกำหนด ${-it.days} วัน!`; statusClass = 'bg-[#FBE4E8] text-[#8B1230]'; }
           else if (it.days === 0) { statusLabel = 'ส่งวันนี้!'; statusClass = 'bg-[#FBE4E8] text-[#8B1230]'; }
-          else { statusLabel = 'ส่งพรุ่งนี้'; statusClass = 'bg-[#FEF3C7] text-[#92400E]'; }
+          else { statusLabel = 'ส่งพรุ่งนี้'; statusClass = 'bg-[#FBE4E8] text-[#8B1230]'; }
 
           const isReady = Boolean(it.readyToSubmit);
           const readyPill = isReady ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FEF3C7] text-[#92400E] border border-amber-300">📦 รอส่ง</span>` : '';
@@ -4232,13 +4345,13 @@
               <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${statusClass}">${statusLabel} (${formatThaiShort(it.due)})</span>
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background:${course.bg}; color:${course.fg};">
-                    <span class="w-1.5 h-1.5 rounded-full" style="background:${course.dot};"></span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background:${sanitizeHexColor(course.bg, '#E3E6EC')}; color:${sanitizeHexColor(course.fg, '#2B3240')};">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background:${sanitizeHexColor(course.dot, '#475569')};"></span>
                     ${escapeHTML(course.code)}
                   </span>
                   ${readyPill}
                 </div>
-                <div class="text-sm font-bold text-[#14213D]">${escapeHTML(it.subject)}</div>
+                <div class="text-sm font-bold text-[#14213D]">${escapeHTML(formatEnglishSubjectName(it.subject))}</div>
                 <p class="text-xs text-muted whitespace-pre-line-wrap leading-relaxed">${escapeHTML(it.task)}</p>
               </div>
               <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
@@ -4269,7 +4382,7 @@
           : `🔥 Homework List: มีงานต้องส่ง ${dueList.length} รายการ`;
         const lines = dueList.slice(0, 3).map(it => {
           const tag = it.days < 0 ? `[เลย ${-it.days} วัน]` : (it.days === 0 ? '[วันนี้]' : '[พรุ่งนี้]');
-          return `${tag} ${it.subject}: ${it.task.split('\n')[0]}`;
+          return `${tag} ${formatEnglishSubjectName(it.subject)}: ${it.task.split('\n')[0]}`;
         });
         if (dueList.length > 3) lines.push(`...และอีก ${dueList.length - 3} งาน`);
         sendOSNotification(osTitle, lines.join('\n'), isMidnight ? 'hw-midnight' : 'hw-daily');
@@ -4584,6 +4697,9 @@
       let lastLocalPushTs = 0;
       let connectTimeoutTimer = null;
       let hasPendingOfflinePush = false;
+      let pushDebounceTimer = null;
+      let isPushingNow = false;
+      let needsFollowUpPush = false;
 
       function renderSyncIdBox() {
         const syncDisplay = document.getElementById("display-sync-id");
@@ -4751,6 +4867,14 @@
         }
       }
 
+      function queuePushToCloud() {
+        if (isApplyingRemote || !syncId || syncId.length < 6) return;
+        clearTimeout(pushDebounceTimer);
+        pushDebounceTimer = setTimeout(() => {
+          pushToCloud();
+        }, 350);
+      }
+
       async function pushToCloud() {
         if (isApplyingRemote || !syncId || syncId.length < 6) return;
         if (!ensureFirebaseReady()) return;
@@ -4761,6 +4885,12 @@
           return;
         }
 
+        if (isPushingNow) {
+          needsFollowUpPush = true;
+          return;
+        }
+
+        isPushingNow = true;
         updateCloudBadge("syncing");
         try {
           const cleanPayload = JSON.parse(JSON.stringify(buildFullBackupPayload()));
@@ -4783,6 +4913,12 @@
           updateCloudBadge("error", isPermDenied ? "ติดสิทธิ์ Rules" : "ซิงก์ไม่สำเร็จ");
           showCloudErrorHint(msg);
           openCloudErrorModal("ซิงก์ข้อมูลขึ้นคลาวด์ไม่สำเร็จ", msg);
+        } finally {
+          isPushingNow = false;
+          if (needsFollowUpPush) {
+            needsFollowUpPush = false;
+            pushToCloud();
+          }
         }
       }
 
@@ -4847,7 +4983,7 @@
           clearTimeout(connectTimeoutTimer);
           const localChangeTs = Number(localStorage.getItem(LS_LOCAL_CHANGE_TS) || 0);
           const lastSyncedTs = Number(localStorage.getItem(LS_LAST_SYNCED_TS) || 0);
-          const hasUnsyncedLocalEdits = localChangeTs > lastSyncedTs && (courses.length > 0 || activeItems.length > 0 || historyItems.length > 0);
+          const hasUnsyncedLocalEdits = localChangeTs > lastSyncedTs && (courses.length > 0 || activeItems.length > 0 || historyItems.length > 0 || gradePlans.length > 0);
 
           if (snap.exists() && snap.val() && snap.val().payload) {
             const remoteData = snap.val();
@@ -4941,7 +5077,8 @@
       window.cloudSync = {
         init: initCloudSync,
         reconnect: initCloudSync,
-        push: pushToCloud,
+        push: queuePushToCloud,
+        pushImmediate: pushToCloud,
         switchSyncId: switchSyncId,
         getSyncId: () => syncId,
         copySyncId: () => copyTextToClipboardUniversal(syncId, `คัดลอกรหัสซิงก์ "${syncId}" แล้ว! นำไปวางในเครื่องอื่นได้เลย`),
@@ -5009,9 +5146,9 @@
 
     function getDefaultGradeComponents() {
       return [
-        { id: 'gc-' + Date.now() + '-1', name: 'คะแนนเก็บ / การบ้าน / แล็บ', max: 40, score: 35, isActual: true },
-        { id: 'gc-' + Date.now() + '-2', name: 'สอบกลางภาค (Midterm)', max: 30, score: 22, isActual: true },
-        { id: 'gc-' + Date.now() + '-3', name: 'สอบปลายภาค (Final)', max: 30, score: 24, isActual: false }
+        { id: 'gc-' + Date.now() + '-1', name: 'คะแนนเก็บ / การบ้าน / แล็บ', max: 40, score: 0, isActual: true },
+        { id: 'gc-' + Date.now() + '-2', name: 'สอบกลางภาค (Midterm)', max: 30, score: 0, isActual: true },
+        { id: 'gc-' + Date.now() + '-3', name: 'สอบปลายภาค (Final)', max: 30, score: 0, isActual: false }
       ];
     }
 
@@ -5097,7 +5234,11 @@
       let badgeBg = 'bg-rose-600 text-white';
 
       for (const lvl of GRADE_LEVELS) {
-        if (projectedTotal >= (Number(scale[lvl.key]) || lvl.defaultMin)) {
+        const rawMin = scale[lvl.key];
+        const threshold = (rawMin !== '' && rawMin !== null && rawMin !== undefined && Number.isFinite(Number(rawMin)))
+          ? Number(rawMin)
+          : lvl.defaultMin;
+        if (projectedTotal >= threshold) {
           letter = lvl.label;
           point = lvl.point;
           badgeBg = lvl.badgeBg;
@@ -5168,48 +5309,24 @@
       if (gpaSubEl) gpaSubEl.textContent = `คำนวณจาก ${gpaInfo.countedSubjects} วิชา`;
       if (gpaCrEl) gpaCrEl.textContent = String(gpaInfo.totalCredits);
 
-      const pillsEl = document.getElementById('grade-subject-pills');
-      if (pillsEl) {
-        if (gradePlans.length === 0) {
-          pillsEl.innerHTML = `<span class="text-xs text-muted">ยังไม่มีรายวิชา</span>`;
-        } else {
-          pillsEl.innerHTML = gradePlans.map(p => {
-            const isSelected = p.id === activeGradePlanId;
-            const evalRes = evaluatePlanGrade(p);
-            const bg = p.bg || '#E3E6EC';
-            const fg = p.fg || '#14213D';
-            const dot = p.dot || '#475569';
-            const strippedPill = String(p.name || '')
-              .replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)/g, '')
-              .replace(/[\u0E00-\u0E7F]+/g, '')
-              .replace(/\s{2,}/g, ' ')
-              .trim();
-            const shortPillName = /[a-zA-Z]{2,}/.test(strippedPill) ? strippedPill : String(p.name || '');
-            return `
-              <button type="button" onclick="selectGradePlan('${escapeHTML(p.id)}')" class="max-w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${isSelected ? 'ring-2 ring-[#14213D] dark:ring-white shadow-2xs' : 'opacity-85 hover:opacity-100'}" style="background:${bg}; color:${fg}; border-color:${dot}45;">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background:${dot};"></span>
-                <span class="break-words leading-snug">${escapeHTML(shortPillName)}</span>
-                <span class="shrink-0 px-1.5 py-0.2 rounded-md text-[11px] bg-white/90 text-[#14213D] font-bold">${evalRes.letter}</span>
-              </button>
-            `;
-          }).join('');
-        }
-      }
-
       const allGpaListEl = document.getElementById('all-subjects-gpa-list');
       if (allGpaListEl) {
         if (gradePlans.length === 0) {
           allGpaListEl.innerHTML = `<div class="py-4 text-center text-xs text-muted">ยังไม่มีรายวิชา</div>`;
         } else {
           allGpaListEl.innerHTML = gradePlans.map(p => {
+            const isSelected = p.id === activeGradePlanId;
             const ev = evaluatePlanGrade(p);
             const excluded = p.includeInGpa === false;
+            const selectedCls = isSelected
+              ? 'bg-pageBg/90 ring-2 ring-[#14213D] dark:ring-white shadow-2xs'
+              : 'hover:bg-pageBg/60';
             return `
-              <div onclick="selectGradePlan('${escapeHTML(p.id)}')" class="py-2.5 px-2 flex items-center justify-between gap-2 hover:bg-pageBg/60 rounded-lg cursor-pointer ${excluded ? 'opacity-55' : ''}">
+              <div onclick="selectGradePlan('${escapeHTML(p.id)}')" class="py-2.5 px-2.5 my-0.5 flex items-center justify-between gap-2 rounded-xl cursor-pointer transition ${selectedCls} ${excluded ? 'opacity-55' : ''}">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background:${p.bg || '#E3E6EC'}; color:${p.fg || '#14213D'};">${escapeHTML(p.code)}</span>
-                    <span class="text-xs sm:text-sm font-bold text-[#14213D] truncate">${escapeHTML(p.name)}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background:${sanitizeHexColor(p.bg, '#E3E6EC')}; color:${sanitizeHexColor(p.fg, '#14213D')};">${escapeHTML(p.code)}</span>
+                    <span class="text-xs sm:text-sm font-bold text-[#14213D] truncate">${escapeHTML(formatEnglishSubjectName(p.name))}</span>
                     ${excluded ? '<span class="text-[10px] font-bold text-muted">(ไม่นับ GPA)</span>' : ''}
                   </div>
                   <div class="text-[11px] text-muted mt-0.5">ได้จริง ${ev.actualEarned} · คาดการณ์รวม ${ev.projectedTotal} / ${ev.totalWeight} คะแนน</div>
@@ -5254,7 +5371,7 @@
       codeEl.textContent = activePlan.code || 'COURSE';
       codeEl.style.background = activePlan.bg || '#E3E6EC';
       codeEl.style.color = activePlan.fg || '#14213D';
-      document.getElementById('active-grade-subj-name').textContent = activePlan.name;
+      document.getElementById('active-grade-subj-name').textContent = formatEnglishSubjectName(activePlan.name);
 
       const customTag = document.getElementById('active-grade-custom-tag');
       const delCustomBtn = document.getElementById('btn-delete-custom-grade-subj');
@@ -5345,7 +5462,7 @@
 
       const targetGrid = document.getElementById('target-grades-grid');
       targetGrid.innerHTML = GRADE_LEVELS.map(lvl => {
-        const minReq = Number(ev.scale[lvl.key]) || lvl.defaultMin;
+        const rawMinReq = ev.scale[lvl.key]; const minReq = (rawMinReq !== '' && rawMinReq !== null && rawMinReq !== undefined && Number.isFinite(Number(rawMinReq))) ? Number(rawMinReq) : lvl.defaultMin;
         const neededFromRemaining = Math.round((minReq - ev.actualEarned) * 100) / 100;
         const isCurrentTarget = ev.letter === lvl.label;
 
@@ -5515,7 +5632,7 @@
       const plan = gradePlans.find(p => p.id === activeGradePlanId);
       if (!plan) return;
       const scale = { ...getDefaultGradeScale(), ...(plan.scale || {}) };
-      document.getElementById('scale-modal-subj-label').textContent = `[${plan.code}] ${plan.name}`;
+      document.getElementById('scale-modal-subj-label').textContent = `[${plan.code}] ${formatEnglishSubjectName(plan.name)}`;
       document.getElementById('scale-inp-A').value = scale.A;
       document.getElementById('scale-inp-Bp').value = scale.Bp;
       document.getElementById('scale-inp-B').value = scale.B;
@@ -5550,17 +5667,25 @@
       }
     }
 
+    function parseScaleInput(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = String(el.value).trim();
+      if (raw === '' || Number.isNaN(Number(raw))) return fallback;
+      return Math.max(0, Math.min(100, Number(raw)));
+    }
+
     function saveGradeScaleFromModal() {
       const plan = gradePlans.find(p => p.id === activeGradePlanId);
       if (!plan) return;
       plan.scale = {
-        A:  Number(document.getElementById('scale-inp-A').value) || 80,
-        Bp: Number(document.getElementById('scale-inp-Bp').value) || 75,
-        B:  Number(document.getElementById('scale-inp-B').value) || 70,
-        Cp: Number(document.getElementById('scale-inp-Cp').value) || 65,
-        C:  Number(document.getElementById('scale-inp-C').value) || 60,
-        Dp: Number(document.getElementById('scale-inp-Dp').value) || 55,
-        D:  Number(document.getElementById('scale-inp-D').value) || 50
+        A:  parseScaleInput('scale-inp-A', 80),
+        Bp: parseScaleInput('scale-inp-Bp', 75),
+        B:  parseScaleInput('scale-inp-B', 70),
+        Cp: parseScaleInput('scale-inp-Cp', 65),
+        C:  parseScaleInput('scale-inp-C', 60),
+        Dp: parseScaleInput('scale-inp-Dp', 55),
+        D:  parseScaleInput('scale-inp-D', 50)
       };
       saveData();
       closeGradeScaleModal();
