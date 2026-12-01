@@ -179,6 +179,10 @@
       background-color: color-mix(in srgb, var(--theme-primary) 28%, #1E293B) !important;
       color: #F8FAFC !important;
     }
+    html.dark .gpa-soft-card {
+      background-color: color-mix(in srgb, var(--theme-primary) 22%, #0F172A) !important;
+      border-color: color-mix(in srgb, var(--theme-primary) 40%, #334155) !important;
+    }
 
     /* Scrollbar & Utilities */
     ::-webkit-scrollbar {
@@ -352,14 +356,19 @@
 
         <!-- Add / Edit Task Card -->
         <div id="add-form-container" class="hidden md:block bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 id="form-mode-title" class="text-base font-bold text-[#14213D] flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
               <span>เพิ่มการบ้านใหม่</span>
             </h2>
-            <button type="button" onclick="toggleMobileForm(false)" class="md:hidden text-xs font-semibold text-muted px-2.5 py-1 rounded-lg bg-pageBg">
-              ซ่อนฟอร์ม ✕
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-open-ai-hw-scanner" onclick="openAiHomeworkScannerModal()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+                <span>✨ สแกนจากรูป (AI)</span>
+              </button>
+              <button type="button" onclick="toggleMobileForm(false)" class="md:hidden text-xs font-semibold text-muted px-2.5 py-1 rounded-lg bg-pageBg">
+                ซ่อนฟอร์ม ✕
+              </button>
+            </div>
           </div>
 
           <form id="hw-form" onsubmit="handleFormSubmit(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
@@ -734,7 +743,7 @@
         <!-- GPA Summary Banner -->
         <div class="bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs space-y-3">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="rounded-xl p-3.5 border border-black/10" style="background: var(--theme-soft);">
+            <div class="gpa-soft-card rounded-xl p-3.5 border border-black/10 dark:border-slate-700" style="background: var(--theme-soft);">
               <div class="text-xs font-bold text-muted">GPA คาดการณ์รวม</div>
               <div id="gpa-overall-value" class="text-2xl sm:text-3xl font-bold text-[#14213D] mt-0.5">0.00</div>
               <div id="gpa-overall-sub" class="text-[11px] font-semibold text-muted mt-0.5">คำนวณจาก 0 วิชา</div>
@@ -1040,8 +1049,10 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <!-- Left: Dark Mode & Pastel Theme Picker -->
-          <div class="lg:col-span-6 bg-white rounded-[14px] border border-cardBorder p-5 shadow-xs space-y-4">
+          <!-- Left Column: Theme & Gemini AI -->
+          <div class="lg:col-span-6 space-y-4">
+          <!-- Dark Mode & Pastel Theme Picker -->
+          <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-xs space-y-4">
             <div class="flex items-center justify-between border-b border-cardBorder pb-3">
               <h3 class="text-base font-bold text-[#14213D]">🎨 โหมดแสดงผล & สีธีม</h3>
               <span id="current-theme-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-black/10" style="background: var(--theme-soft); color: #14213D;">น้ำเงินพาสเทล</span>
@@ -1065,6 +1076,50 @@
                 <!-- Populated by JS -->
               </div>
             </div>
+          </div>
+
+          <!-- Left Bottom: Gemini AI Homework Scanner Key & Guide -->
+          <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-xs space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-cardBorder pb-3">
+              <h3 class="text-base font-bold text-[#14213D]">✨ สแกนการบ้านด้วย AI (Gemini Key)</h3>
+              <span id="gemini-key-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]">ยังไม่ใส่ Key</span>
+            </div>
+
+            <!-- How to get key & how to use -->
+            <div class="rounded-xl bg-pageBg border border-cardBorder p-3.5 space-y-2.5 text-xs leading-relaxed">
+              <div class="font-bold text-[#14213D]">📌 วิธีขอรับ Gemini API Key ฟรี:</div>
+              <ol class="list-decimal list-inside space-y-1 text-muted">
+                <li>เข้าไปที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 font-bold underline">Google AI Studio (aistudio.google.com/apikey)</a> แล้วล็อกอินด้วยบัญชี Google</li>
+                <li>กดปุ่ม <strong>"Create API key"</strong> แล้วกดคัดลอกรหัสคีย์ที่ได้ (ขึ้นต้นด้วย <code class="px-1 py-0.5 rounded bg-white border border-cardBorder font-mono text-[11px]">AIza...</code>)</li>
+                <li>นำมาวางในช่องด้านล่างแล้วกด <strong>"บันทึก Key"</strong> (เก็บเฉพาะในเครื่องนี้ ปลอดภัย 100%)</li>
+              </ol>
+              <div class="pt-1.5 border-t border-cardBorder/80">
+                <div class="font-bold text-[#14213D]">🚀 วิธีใช้งานเมื่อใส่ Key แล้ว:</div>
+                <p class="text-muted mt-0.5">
+                  ปุ่ม <strong>"✨ สแกนจากรูป (AI)"</strong> จะปรากฏขึ้นในหน้าเพิ่มการบ้าน สามารถอัปโหลดรูปแชต LINE / Teams / กระดาน หรือกด <kbd class="px-1.5 py-0.5 rounded bg-white border border-cardBorder font-mono text-[10px]">Ctrl+V</kbd> วางรูปภาพ เพื่อให้ AI แยกวิชา วันส่ง และรายละเอียดงานให้อัตโนมัติทันที
+                </p>
+              </div>
+            </div>
+
+            <!-- API Key Input Controls -->
+            <div class="space-y-2">
+              <label for="inp-gemini-api-key" class="block text-xs font-bold text-muted">Gemini API Key ของคุณ:</label>
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1 min-w-0">
+                  <input type="password" id="inp-gemini-api-key" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();saveGeminiApiKey();}" placeholder="วางรหัส AIzaSy... ที่นี่" class="w-full h-10 pl-3 pr-9 rounded-xl bg-pageBg border border-cardBorder font-mono text-xs sm:text-sm text-[#14213D] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <button type="button" onclick="toggleGeminiKeyVisibility()" title="แสดง/ซ่อนรหัส Key" aria-label="แสดงหรือซ่อนรหัส Key" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted hover:text-[#14213D]">
+                    👁️
+                  </button>
+                </div>
+                <button type="button" onclick="saveGeminiApiKey()" class="shrink-0 h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition active:scale-95">
+                  บันทึก Key
+                </button>
+                <button type="button" id="btn-remove-gemini-key" onclick="removeGeminiApiKey()" class="hidden shrink-0 h-10 px-3 rounded-xl border border-[#8B1230]/40 bg-[#FBE4E8]/70 hover:bg-[#FBE4E8] text-[#8B1230] text-xs font-bold transition active:scale-95">
+                  ลบ
+                </button>
+              </div>
+            </div>
+          </div>
           </div>
 
           <!-- Right: Notification Settings & App Install -->
@@ -1581,6 +1636,78 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL: AI Homework Scanner from Image (Gemini Vision)     -->
+  <!-- ========================================================= -->
+  <div id="ai-hw-scanner-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeAiHomeworkScannerModal()">
+    <div class="bg-white rounded-2xl border border-cardBorder max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-cardBorder pb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">✨</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#14213D]">สแกนการบ้านจากรูปภาพด้วย AI</h3>
+            <p class="text-[11px] text-muted">อัปโหลดรูปแชต LINE / Teams / กระดาน หรือกด Ctrl+V วางรูปได้ทันที</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAiHomeworkScannerModal()" class="w-8 h-8 rounded-lg bg-pageBg text-muted hover:text-[#14213D] font-bold">✕</button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 space-y-4 pr-1">
+        <!-- Upload / Paste Dropzone -->
+        <div id="ai-scan-dropzone" class="rounded-2xl border-2 border-dashed border-indigo-400/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 text-center space-y-2.5 transition">
+          <input type="file" id="inp-ai-hw-image" accept="image/*" onchange="handleAiImageFileSelect(event)" class="hidden" />
+          <div id="ai-scan-placeholder" class="space-y-2 py-2">
+            <div class="text-3xl">📷</div>
+            <div class="text-xs sm:text-sm font-bold text-[#14213D]">เลือกรูปภาพการบ้าน หรือกด <kbd class="px-1.5 py-0.5 rounded bg-white border border-cardBorder font-mono text-xs">Ctrl+V</kbd> เพื่อวางรูป</div>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <button type="button" onclick="document.getElementById('inp-ai-hw-image').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+                🖼️ เลือกรูปจากเครื่อง / ถ่ายรูป
+              </button>
+            </div>
+          </div>
+
+          <div id="ai-scan-preview-box" class="hidden space-y-2.5">
+            <img id="ai-scan-img-preview" src="" alt="ตัวอย่างรูปการบ้าน" class="max-h-52 mx-auto rounded-xl border border-cardBorder object-contain shadow-xs bg-white" />
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" onclick="document.getElementById('inp-ai-hw-image').click()" class="px-3 py-1.5 rounded-lg border border-cardBorder bg-white text-[#14213D] text-xs font-bold hover:bg-pageBg">
+                เปลี่ยนรูปใหม่
+              </button>
+              <button type="button" id="btn-run-ai-scan" onclick="runGeminiHomeworkScan()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+                ✨ ให้ AI วิเคราะห์การบ้าน
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="ai-scan-loading" class="hidden rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-300/60 p-4 text-center space-y-1.5">
+          <div class="text-sm font-bold text-indigo-800 dark:text-indigo-200 animate-pulse">⏳ AI กำลังอ่านรูปภาพและจับคู่รายวิชา...</div>
+          <div class="text-xs text-muted">ใช้เวลาประมาณ 2–4 วินาที</div>
+        </div>
+
+        <!-- Error Box -->
+        <div id="ai-scan-error" class="hidden rounded-xl bg-[#FBE4E8] border border-[#8B1230]/30 p-3 text-xs text-[#8B1230] font-semibold leading-relaxed"></div>
+
+        <!-- Extracted Tasks Preview & Edit List -->
+        <div id="ai-scan-results-section" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="ai-scan-results-count" class="text-xs sm:text-sm font-bold text-[#14213D]">พบรายการงาน 0 รายการ (ตรวจสอบและแก้ไขก่อนบันทึกได้):</span>
+          </div>
+          <div id="ai-scan-results-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-cardBorder shrink-0">
+        <button type="button" onclick="closeAiHomeworkScannerModal()" class="px-4 py-2 rounded-xl border border-cardBorder bg-pageBg text-[#14213D] text-xs sm:text-sm font-bold">
+          ปิด
+        </button>
+        <button type="button" id="btn-confirm-ai-tasks" onclick="confirmAddAiScannedTasks()" class="hidden px-5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+          ✓ เพิ่มรายการทั้งหมดลงลิสต์
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Toast Notification -->
   <div id="toast-box" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#14213D] text-white text-xs sm:text-sm font-semibold shadow-lg border border-slate-600 transition-all text-center max-w-[90vw]">
     แจ้งเตือน
@@ -1643,7 +1770,8 @@
       { id: 'homework', label: 'การบ้าน', icon: '📝', badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200 border-blue-200 dark:border-blue-700' },
       { id: 'exam',     label: 'สอบ',     icon: '📖', badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200 border-rose-200 dark:border-rose-700' },
       { id: 'lab',      label: 'แล็บ',    icon: '🧪', badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 border-emerald-200 dark:border-emerald-700' },
-      { id: 'project',  label: 'โปรเจกต์', icon: '🚀', badgeClass: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200 border-purple-200 dark:border-purple-700' }
+      { id: 'project',  label: 'โปรเจกต์', icon: '🚀', badgeClass: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200 border-purple-200 dark:border-purple-700' },
+      { id: 'report',   label: 'รายงาน',  icon: '📄', badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 border-amber-200 dark:border-amber-700' }
     ];
 
     const THAI_DOW = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
@@ -1786,6 +1914,7 @@
       if (!currentUser) currentUser = getDefaultProfile();
       currentUser.darkMode = Boolean(isDark);
       applyDarkMode(currentUser.darkMode);
+      renderThemeSwatches(currentUser.themeId || 'pastel-blue');
       persistCurrentUser();
       showToast(isDark ? '🌙 เปิดโหมดมืดเรียบร้อยแล้ว' : '☀️ สลับกลับเป็นโหมดสว่างแล้ว');
     }
@@ -1814,7 +1943,7 @@
       container.innerHTML = APP_THEMES.map(t => {
         const selected = t.id === activeId;
         return `
-          <button type="button" onclick="selectAppTheme('${t.id}')" class="p-2.5 rounded-xl border ${selected ? 'border-2 border-[#14213D] dark:border-white shadow-xs' : 'border-cardBorder bg-white hover:bg-pageBg'} flex flex-col items-center gap-1.5 transition active:scale-95" style="${selected && !document.documentElement.classList.contains('dark') ? `background:${t.soft};` : ''}">
+          <button type="button" onclick="selectAppTheme('${t.id}')" class="p-2.5 rounded-xl border ${selected ? 'border-2 border-[#14213D] dark:border-white shadow-xs' : 'border-cardBorder bg-white hover:bg-pageBg'} flex flex-col items-center gap-1.5 transition active:scale-95" style="${selected ? (document.documentElement.classList.contains('dark') ? `background: color-mix(in srgb, ${t.primary} 26%, #1E293B);` : `background:${t.soft};`) : ''}">
             <span class="w-7 h-7 rounded-full border border-black/15 shadow-2xs" style="background:${t.primary};"></span>
             <span class="text-[11px] font-bold text-[#14213D] leading-tight text-center">${t.name}</span>
           </button>
@@ -5319,8 +5448,8 @@
             const ev = evaluatePlanGrade(p);
             const excluded = p.includeInGpa === false;
             const selectedCls = isSelected
-              ? 'bg-pageBg/90 ring-2 ring-[#14213D] dark:ring-white shadow-2xs'
-              : 'hover:bg-pageBg/60';
+              ? 'bg-pageBg/90 dark:bg-slate-800 ring-2 ring-[#14213D] dark:ring-white shadow-2xs'
+              : 'hover:bg-pageBg/60 dark:hover:bg-slate-800/60';
             return `
               <div onclick="selectGradePlan('${escapeHTML(p.id)}')" class="py-2.5 px-2.5 my-0.5 flex items-center justify-between gap-2 rounded-xl cursor-pointer transition ${selectedCls} ${excluded ? 'opacity-55' : ''}">
                 <div class="min-w-0 flex-1">
@@ -5748,6 +5877,514 @@
     }
 
     // =========================================================================
+    // 11.8 Gemini AI Homework Scanner (Local API Key Only)
+    // =========================================================================
+    const STORAGE_GEMINI_KEY = 'hwlist_gemini_api_key_v1';
+    let aiScannedImageBase64 = '';
+    let aiScannedImageMime = 'image/jpeg';
+    let aiExtractedTasks = [];
+
+    function getGeminiApiKey() {
+      try {
+        return (localStorage.getItem(STORAGE_GEMINI_KEY) || '').trim();
+      } catch {
+        return '';
+      }
+    }
+
+    function syncGeminiKeyUI() {
+      const key = getGeminiApiKey();
+      const hasKey = key.length > 0;
+
+      const inp = document.getElementById('inp-gemini-api-key');
+      const badge = document.getElementById('gemini-key-status-badge');
+      const removeBtn = document.getElementById('btn-remove-gemini-key');
+      const scanBtn = document.getElementById('btn-open-ai-hw-scanner');
+
+      if (inp && document.activeElement !== inp) {
+        inp.value = key;
+      }
+      if (badge) {
+        if (hasKey) {
+          badge.textContent = 'ใส่ Key แล้ว ✓';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534]';
+        } else {
+          badge.textContent = 'ยังไม่ใส่ Key';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]';
+        }
+      }
+      if (removeBtn) {
+        removeBtn.classList.toggle('hidden', !hasKey);
+      }
+      if (scanBtn) {
+        scanBtn.classList.toggle('hidden', !hasKey);
+      }
+    }
+
+    function toggleGeminiKeyVisibility() {
+      const inp = document.getElementById('inp-gemini-api-key');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function saveGeminiApiKey() {
+      const inp = document.getElementById('inp-gemini-api-key');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) {
+        showToast('กรุณาวาง Gemini API Key ก่อนกดบันทึก');
+        return;
+      }
+      if (val.length < 20) {
+        showToast('รูปแบบ API Key ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+        return;
+      }
+      safeSetStorage(STORAGE_GEMINI_KEY, val);
+      inp.type = 'password';
+      syncGeminiKeyUI();
+      showToast('บันทึก Gemini API Key เรียบร้อย! ปุ่มเพิ่มจาก AI พร้อมใช้งานแล้ว');
+    }
+
+    function removeGeminiApiKey() {
+      openConfirmModal('ลบ Gemini API Key', 'ต้องการลบ API Key ออกจากเครื่องนี้ใช่หรือไม่? (ปุ่มสแกนการบ้านด้วย AI จะถูกซ่อน)', () => {
+        try { localStorage.removeItem(STORAGE_GEMINI_KEY); } catch {}
+        const inp = document.getElementById('inp-gemini-api-key');
+        if (inp) inp.value = '';
+        syncGeminiKeyUI();
+        showToast('ลบ Gemini API Key เรียบร้อยแล้ว');
+      });
+    }
+
+    function openAiHomeworkScannerModal() {
+      if (!getGeminiApiKey()) {
+        showToast('กรุณาใส่ Gemini API Key ในหน้าตั้งค่าก่อนใช้งาน');
+        switchTab('settings');
+        return;
+      }
+      document.getElementById('ai-scan-error').classList.add('hidden');
+      document.getElementById('ai-hw-scanner-modal').classList.remove('hidden');
+    }
+
+    function closeAiHomeworkScannerModal() {
+      document.getElementById('ai-hw-scanner-modal').classList.add('hidden');
+    }
+
+    function compressImageFileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX_DIM = 1600;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+              if (w > h) {
+                h = Math.round((h * MAX_DIM) / w);
+                w = MAX_DIM;
+              } else {
+                w = Math.round((w * MAX_DIM) / h);
+                h = MAX_DIM;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(',')[1],
+              mimeType: 'image/jpeg'
+            });
+          };
+          img.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('ไม่สามารถเปิดไฟล์รูปภาพได้'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processAiInputImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น');
+        return;
+      }
+      try {
+        const compressed = await compressImageFileToBase64(file);
+        aiScannedImageBase64 = compressed.base64;
+        aiScannedImageMime = compressed.mimeType;
+
+        document.getElementById('ai-scan-img-preview').src = compressed.dataUrl;
+        document.getElementById('ai-scan-placeholder').classList.add('hidden');
+        document.getElementById('ai-scan-preview-box').classList.remove('hidden');
+        document.getElementById('ai-scan-error').classList.add('hidden');
+
+        await runGeminiHomeworkScan();
+      } catch (err) {
+        showToast(err.message || 'เกิดข้อผิดพลาดในการโหลดรูปภาพ');
+      }
+    }
+
+    function handleAiImageFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (file) {
+        processAiInputImageFile(file);
+      }
+      event.target.value = '';
+    }
+
+    // Support Ctrl+V pasting image directly when AI scanner modal is open (or on Tasks tab when key is set)
+    document.addEventListener('paste', (e) => {
+      if (!getGeminiApiKey()) return;
+      const modal = document.getElementById('ai-hw-scanner-modal');
+      const isModalOpen = modal && !modal.classList.contains('hidden');
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (!isModalOpen && (activeTag === 'INPUT' || activeTag === 'TEXTAREA')) return;
+
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            if (!isModalOpen) openAiHomeworkScannerModal();
+            processAiInputImageFile(file);
+          }
+          break;
+        }
+      }
+    });
+
+    async function runGeminiHomeworkScan() {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        showToast('กรุณาใส่ Gemini API Key ในหน้าตั้งค่าก่อน');
+        return;
+      }
+      if (!aiScannedImageBase64) {
+        showToast('กรุณาเลือกรูปภาพก่อน');
+        return;
+      }
+
+      const loadingEl = document.getElementById('ai-scan-loading');
+      const errorEl = document.getElementById('ai-scan-error');
+      const resultsSec = document.getElementById('ai-scan-results-section');
+      const confirmBtn = document.getElementById('btn-confirm-ai-tasks');
+      const runBtn = document.getElementById('btn-run-ai-scan');
+
+      loadingEl.classList.remove('hidden');
+      errorEl.classList.add('hidden');
+      resultsSec.classList.add('hidden');
+      confirmBtn.classList.add('hidden');
+      if (runBtn) runBtn.disabled = true;
+
+      try {
+        const today = getTodayDate();
+        const upcomingCalendar = [];
+        for (let i = 0; i < 14; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() + i);
+          upcomingCalendar.push(`${toYMD(d)} (วัน${THAI_DOW[d.getDay()]})`);
+        }
+
+        const uniqueCourses = getUniqueCoursesByName();
+        const courseCatalog = uniqueCourses.map(c => {
+          const slots = courses.filter(s => s.name === c.name).map(s => `วัน${THAI_DOW[s.dow]} ${s.time}`).join(', ');
+          return `- "${c.name}" (รหัส: ${c.code}, เรียน: ${slots || 'ไม่ระบุ'})`;
+        }).join('\n');
+
+        const promptText = `วิเคราะห์รูปภาพนี้เพื่อดึงรายการการบ้าน งานที่ได้รับมอบหมาย แล็บ โปรเจกต์ หรือกำหนดสอบ
+ข้อมูลอ้างอิงวันที่ปัจจุบัน: ${toYMD(today)} (วัน${THAI_DOW[today.getDay()]})
+ปฏิทิน 14 วันข้างหน้า: ${upcomingCalendar.join(', ')}
+
+รายวิชาที่มีในระบบของผู้ใช้ (ให้เลือกใช้ชื่อวิชาในเครื่องหมายคำพูดให้ตรงกันมากที่สุด):
+${courseCatalog || '- ยังไม่มีรายวิชาในระบบ (ให้ตั้งชื่อวิชาตามที่ปรากฏในรูป)'}
+
+กติกาการตอบกลับ (ตอบเป็น JSON Array เท่านั้น):
+1. "subject": ต้องตรงกับชื่อวิชาในรายการด้านบนเป๊ะๆ หากในรูปเป็นชื่อย่อหรือภาษาไทยให้จับคู่กับรายวิชาที่ตรงกัน
+2. "due": วันที่ส่งรูปแบบ "YYYY-MM-DD" (เช่น "2026-12-05") หากในรูปบอกแค่ชื่อวัน (เช่น "วันพุธหน้า" หรือ "ส่งคาบหน้า") ให้เทียบกับปฏิทินและเวลาเรียนของวิชานั้น แต่ถ้าในรูปไม่ได้ระบุวันส่งเลยให้ใส่ "" (ค่าว่าง)
+3. "category": เลือกได้ 5 ค่าเท่านั้น คือ "homework" (การบ้าน/แบบฝึกหัด), "exam" (สอบ/ควิซ), "lab" (แล็บ/ปฏิบัติการ), "project" (โปรเจกต์), "report" (รายงาน)
+4. "task": สรุปรายละเอียดงาน ขอบเขต หรือหน้า/ข้อที่ต้องทำให้อ่านง่ายและครบถ้วน`;
+
+        const requestBody = {
+          contents: [{
+            parts: [
+              { text: promptText },
+              {
+                inlineData: {
+                  mimeType: aiScannedImageMime,
+                  data: aiScannedImageBase64
+                }
+              }
+            ]
+          }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  subject: { type: 'STRING' },
+                  due: { type: 'STRING' },
+                  category: { type: 'STRING' },
+                  task: { type: 'STRING' }
+                },
+                required: ['subject', 'due', 'category', 'task']
+              }
+            }
+          }
+        };
+
+        const gemini3Presets = [
+          'gemini-3-flash-preview',
+          'gemini-3.8-flash',
+          'gemini-3.5-flash',
+          'gemini-3.1-flash',
+          'gemini-3.0-flash'
+        ];
+        const fallbackPresets = [
+          'gemini-2.5-flash',
+          'gemini-2.5-flash-lite',
+          'gemini-flash-latest'
+        ];
+        const triedModels = new Set();
+        let responseData = null;
+        let lastErrorMsg = '';
+        let usedModelName = '';
+
+        async function callGeminiModel(modelName) {
+          const cleanModel = String(modelName || '').replace(/^models\//, '');
+          triedModels.add(cleanModel);
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody)
+          });
+          const json = await res.json();
+          return { ok: res.ok, status: res.status, json, model: cleanModel };
+        }
+
+        function isFatalKeyError(msg, status) {
+          return /api[_\s-]?key|permission|unauthorized|forbidden/i.test(msg) || status === 401 || status === 403;
+        }
+
+        // 1. Try Gemini 3 Flash presets first
+        for (const modelName of gemini3Presets) {
+          const result = await callGeminiModel(modelName);
+          if (result.ok) {
+            responseData = result.json;
+            usedModelName = result.model;
+            break;
+          } else {
+            lastErrorMsg = (result.json && result.json.error && result.json.error.message) || `HTTP ${result.status}`;
+            if (isFatalKeyError(lastErrorMsg, result.status)) break;
+          }
+        }
+
+        // 2. Auto-discover any other available Gemini 3 Flash models from the user's API key (excluding omni/audio/tts/image)
+        if (!responseData && !isFatalKeyError(lastErrorMsg, 0)) {
+          try {
+            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+            if (listRes.ok) {
+              const listJson = await listRes.json();
+              const availableModels = Array.isArray(listJson.models) ? listJson.models : [];
+              const validFlashModels = availableModels
+                .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                .map(m => String(m.name || '').replace(/^models\//, ''))
+                .filter(name => /^gemini-/i.test(name) && /flash/i.test(name) && !/omni|2\.0-flash|1\.5-flash|1\.0|image|tts|audio|live/i.test(name));
+
+              const gemini3Discovered = validFlashModels
+                .filter(name => /^gemini-3/i.test(name) && !triedModels.has(name))
+                .sort((a, b) => b.localeCompare(a));
+
+              for (const candidate of gemini3Discovered) {
+                const retryRes = await callGeminiModel(candidate);
+                if (retryRes.ok) {
+                  responseData = retryRes.json;
+                  usedModelName = retryRes.model;
+                  break;
+                } else {
+                  lastErrorMsg = (retryRes.json && retryRes.json.error && retryRes.json.error.message) || lastErrorMsg;
+                }
+              }
+
+              // 3. Fallback to Gemini 2.5 Flash / other valid Flash models if Gemini 3 is unavailable on this key
+              if (!responseData) {
+                const remainingCandidates = [
+                  ...fallbackPresets,
+                  ...validFlashModels.filter(name => !/^gemini-3/i.test(name))
+                ].filter(name => !triedModels.has(name));
+
+                for (const candidate of remainingCandidates) {
+                  const retryRes = await callGeminiModel(candidate);
+                  if (retryRes.ok) {
+                    responseData = retryRes.json;
+                    usedModelName = retryRes.model;
+                    break;
+                  } else {
+                    lastErrorMsg = (retryRes.json && retryRes.json.error && retryRes.json.error.message) || lastErrorMsg;
+                  }
+                }
+              }
+            }
+          } catch (discoverErr) {
+            console.warn('Model discovery fallback skipped:', discoverErr);
+          }
+        }
+
+        if (!responseData) {
+          throw new Error(lastErrorMsg || 'ไม่สามารถเชื่อมต่อ Gemini API ได้');
+        }
+
+        const rawText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleanedJson);
+
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('AI ไม่พบรายการการบ้านหรืองานที่ได้รับมอบหมายในรูปภาพนี้');
+        }
+
+        const validCourseNames = uniqueCourses.map(c => c.name);
+        aiExtractedTasks = parsed.map((item, idx) => {
+          let matchedSubject = String(item.subject || '').trim();
+          if (validCourseNames.length > 0 && !validCourseNames.includes(matchedSubject)) {
+            const lower = matchedSubject.toLowerCase();
+            const fuzzy = validCourseNames.find(vn => vn.toLowerCase().includes(lower) || lower.includes(formatEnglishSubjectName(vn).toLowerCase()));
+            matchedSubject = fuzzy || validCourseNames[0];
+          }
+          const validCats = ['homework', 'exam', 'lab', 'project', 'report'];
+          const cat = validCats.includes(item.category) ? item.category : 'homework';
+          const dueClean = /^\d{4}-\d{2}-\d{2}$/.test(String(item.due || '').trim()) ? String(item.due).trim() : '';
+
+          return {
+            tempId: idx,
+            subject: matchedSubject || 'ทั่วไป',
+            due: dueClean,
+            category: cat,
+            task: String(item.task || '').trim()
+          };
+        }).filter(t => t.task.length > 0);
+
+        if (aiExtractedTasks.length === 0) {
+          throw new Error('ไม่พบรายละเอียดงานที่สามารถนำเข้าได้');
+        }
+
+        renderAiExtractedTasksList();
+        resultsSec.classList.remove('hidden');
+        confirmBtn.classList.remove('hidden');
+      } catch (err) {
+        console.error('Gemini scan error:', err);
+        errorEl.textContent = '⚠️ วิเคราะห์ไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบ API Key หรืออินเทอร์เน็ต');
+        errorEl.classList.remove('hidden');
+      } finally {
+        loadingEl.classList.add('hidden');
+        if (runBtn) runBtn.disabled = false;
+      }
+    }
+
+    function renderAiExtractedTasksList() {
+      const countEl = document.getElementById('ai-scan-results-count');
+      const listEl = document.getElementById('ai-scan-results-list');
+      const confirmBtn = document.getElementById('btn-confirm-ai-tasks');
+
+      countEl.textContent = `พบรายการงาน ${aiExtractedTasks.length} รายการ (ตรวจสอบและแก้ไขก่อนบันทึกได้):`;
+      confirmBtn.textContent = `✓ เพิ่มทั้งหมด (${aiExtractedTasks.length} รายการ)`;
+      confirmBtn.classList.toggle('hidden', aiExtractedTasks.length === 0);
+
+      const allNames = getUniqueCoursesByName().map(c => c.name);
+      aiExtractedTasks.forEach(t => {
+        if (t.subject && !allNames.includes(t.subject)) allNames.push(t.subject);
+      });
+
+      listEl.innerHTML = aiExtractedTasks.map((t, index) => {
+        const subjectOptions = allNames.map(name => {
+          const c = getCourseByName(name);
+          const prefix = c.code !== 'TASK' ? `[${c.code}] ` : '';
+          const engName = formatEnglishSubjectName(name);
+          return `<option value="${escapeHTML(name)}" ${name === t.subject ? 'selected' : ''}>${prefix}${escapeHTML(engName)}</option>`;
+        }).join('');
+
+        const catOptions = TASK_CATEGORIES.map(cat =>
+          `<option value="${cat.id}" ${cat.id === t.category ? 'selected' : ''}>${cat.icon} ${cat.label}</option>`
+        ).join('');
+
+        return `
+          <div class="rounded-xl border border-cardBorder bg-pageBg/60 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">รายการที่ ${index + 1}</span>
+              <button type="button" onclick="removeAiExtractedTask(${index})" class="text-xs font-bold text-[#8B1230] hover:underline">ลบรายการนี้ ✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-5">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">วิชา</label>
+                <select onchange="aiExtractedTasks[${index}].subject = this.value" class="w-full h-9 px-2.5 rounded-lg bg-white border border-cardBorder text-xs font-bold text-[#14213D]">
+                  ${subjectOptions}
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">ประเภท</label>
+                <select onchange="aiExtractedTasks[${index}].category = this.value" class="w-full h-9 px-2 rounded-lg bg-white border border-cardBorder text-xs font-bold text-[#14213D]">
+                  ${catOptions}
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">วันส่ง (ว่าง = ยังไม่กำหนด)</label>
+                <input type="date" value="${escapeHTML(t.due)}" onchange="aiExtractedTasks[${index}].due = this.value" class="w-full h-9 px-2 rounded-lg bg-white border border-cardBorder text-xs font-semibold text-[#14213D]" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-muted mb-0.5">รายละเอียดงาน</label>
+              <textarea rows="2" onchange="aiExtractedTasks[${index}].task = this.value" class="w-full p-2 rounded-lg bg-white border border-cardBorder text-xs text-[#14213D] resize-y">${escapeHTML(t.task)}</textarea>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeAiExtractedTask(index) {
+      aiExtractedTasks.splice(index, 1);
+      renderAiExtractedTasksList();
+    }
+
+    function confirmAddAiScannedTasks() {
+      const validTasks = aiExtractedTasks.filter(t => String(t.task || '').trim().length > 0);
+      if (validTasks.length === 0) {
+        showToast('ไม่มีรายการงานที่จะเพิ่ม');
+        return;
+      }
+
+      validTasks.forEach((t, idx) => {
+        activeItems.push({
+          id: 'hw-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6),
+          due: String(t.due || '').trim(),
+          subject: String(t.subject || 'ทั่วไป').trim(),
+          task: String(t.task || '').trim(),
+          category: t.category || 'homework'
+        });
+      });
+
+      aiExtractedTasks = [];
+      aiScannedImageBase64 = '';
+      document.getElementById('ai-scan-preview-box').classList.add('hidden');
+      document.getElementById('ai-scan-placeholder').classList.remove('hidden');
+      document.getElementById('ai-scan-results-section').classList.add('hidden');
+      document.getElementById('btn-confirm-ai-tasks').classList.add('hidden');
+
+      closeAiHomeworkScannerModal();
+      if (window.innerWidth < 768) toggleMobileForm(false);
+      saveData();
+      renderAll();
+      showToast(`✨ เพิ่มการบ้านจาก AI สำเร็จ ${validTasks.length} รายการ!`);
+    }
+
+    // =========================================================================
     // 12. Boot Application
     // =========================================================================
     function bootApp() {
@@ -5761,6 +6398,7 @@
       migrateLegacyUserDataIfNeeded();
       safeSetStorage(STORAGE_PROFILE, JSON.stringify(currentUser));
       syncProfileUI();
+      syncGeminiKeyUI();
       loadData();
       loadNotifPrefs();
       initThemeDropdown();
