@@ -559,12 +559,12 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 class="text-base sm:text-lg font-bold text-[#14213D]">จัดการรายวิชา</h3>
-              <p class="text-xs text-muted">เพิ่มรายวิชาเองทีละวิชา หรือนำเข้าชุดวิชาจากรหัสแชร์ของเพื่อน</p>
+              <p class="text-xs text-muted">นำเข้าตารางเรียนจากรูปด้วย AI อัตโนมัติ แชร์ชุดวิชากับเพื่อน หรือเพิ่มรายวิชาเอง</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="toggleBulkPastePanel()" id="btn-toggle-bulk-paste" class="px-3.5 py-2 rounded-xl border border-cardBorder bg-white hover:bg-pageBg text-[#14213D] text-xs font-bold shadow-2xs transition flex items-center gap-1.5">
-                <span>✨ ตัวเลือกเสริม: วางหลายวิชาพร้อมกัน</span>
-                <span id="bulk-paste-arrow">▼</span>
+              <button type="button" onclick="toggleBulkPastePanel()" id="btn-toggle-bulk-paste" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition flex items-center gap-1.5 active:scale-95">
+                <span>✨ สแกนตารางเรียนจากรูป (AI)</span>
+                <span id="bulk-paste-arrow">▲</span>
               </button>
               <button type="button" onclick="confirmClearAllCourses()" class="px-3.5 py-2 rounded-xl border border-[#8B1230] bg-white hover:bg-[#FBE4E8] text-[#8B1230] text-xs font-bold transition">
                 🗑️ ล้างวิชาทั้งหมด
@@ -572,117 +572,124 @@
             </div>
           </div>
 
-          <!-- Hidden Optional Panel: Bulk Paste / AI Import -->
-          <div id="bulk-paste-panel" class="hidden bg-white rounded-[14px] border-2 border-dashed border-teal-600/40 p-4 sm:p-5 shadow-xs space-y-3">
-            <div class="flex items-center justify-between">
+          <!-- Primary AI Timetable Scanner & Bulk Import Panel -->
+          <div id="bulk-paste-panel" class="bg-white rounded-[14px] border-2 border-indigo-400/50 p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="text-sm sm:text-base font-bold text-[#14213D] flex items-center gap-2">
-                <span>📋</span>
-                <span>วางหลายวิชาพร้อมกัน (Bulk Paste / แปลงจากรูปด้วย AI)</span>
+                <span>✨</span>
+                <span>แปลงรูปตารางเรียนด้วย AI อัตโนมัติ</span>
               </h4>
-              <button type="button" onclick="toggleBulkPastePanel(false)" class="text-xs font-bold text-muted hover:text-[#14213D]">ปิด ✕</button>
+              <div class="flex items-center gap-2">
+                <span id="schedule-ai-key-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]">ตรวจสอบ API Key...</span>
+                <button type="button" onclick="toggleBulkPastePanel(false)" class="text-xs font-bold text-muted hover:text-[#14213D]">ย่อ ✕</button>
+              </div>
             </div>
 
-            <div class="rounded-xl bg-pageBg border border-cardBorder p-3.5 space-y-2.5">
-              <div class="text-xs font-bold text-[#14213D]">วิธีนำเข้าจากรูปตารางเรียนด้วย AI:</div>
-              <ol class="text-xs text-muted space-y-1 list-decimal list-inside leading-relaxed">
-                <li>แคปภาพตารางเรียน แล้วส่งแนบรูปให้ AI (เช่น Gemini, ChatGPT) พร้อมคำสั่งด้านล่าง</li>
-                <li>นำข้อความผลลัพธ์ที่ได้จาก AI มาวางลงในช่องด้านล่าง แล้วกดปุ่มนำเข้า</li>
-              </ol>
-              <div class="bg-white rounded-xl border border-cardBorder p-2.5 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold text-teal-700 dark:text-teal-400">คำสั่ง (Prompt) สำหรับส่งให้ AI:</span>
-                  <button type="button" onclick="copyAiPrompt()" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#0F766E] hover:bg-teal-800 text-white text-[11px] font-bold transition active:scale-95">
-                    📋 คัดลอก Prompt
+            <!-- Direct AI Image Upload / Paste Box (When API Key is configured) -->
+            <div id="schedule-ai-ready-box" class="hidden space-y-3">
+              <div id="schedule-ai-dropzone" class="rounded-2xl border-2 border-dashed border-indigo-400/60 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 text-center space-y-2.5 transition">
+                <input type="file" id="inp-ai-schedule-image" accept="image/*" onchange="handleAiScheduleImageSelect(event)" class="hidden" />
+                <div id="schedule-ai-placeholder" class="space-y-2 py-1">
+                  <div class="text-2xl">📸</div>
+                  <div class="text-xs sm:text-sm font-bold text-[#14213D]">อัปโหลดภาพแคปตารางเรียน หรือกด <kbd class="px-1.5 py-0.5 rounded bg-white border border-cardBorder font-mono text-xs">Ctrl+V</kbd> วางรูปได้เลย</div>
+                  <p class="text-[11px] text-muted">AI จะอ่านรหัสวิชา ชื่อวิชา วันเรียน เวลาเรียน และห้องเรียนให้อัตโนมัติทันที</p>
+                  <div class="pt-1">
+                    <button type="button" onclick="document.getElementById('inp-ai-schedule-image').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+                      🖼️ เลือกรูปตารางเรียน
+                    </button>
+                  </div>
+                </div>
+
+                <div id="schedule-ai-preview-box" class="hidden space-y-2.5">
+                  <img id="schedule-ai-img-preview" src="" alt="ตัวอย่างตารางเรียน" class="max-h-48 mx-auto rounded-xl border border-cardBorder object-contain shadow-xs bg-white" />
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" onclick="document.getElementById('inp-ai-schedule-image').click()" class="px-3 py-1.5 rounded-lg border border-cardBorder bg-white text-[#14213D] text-xs font-bold hover:bg-pageBg">
+                      เปลี่ยนรูปใหม่
+                    </button>
+                    <button type="button" id="btn-run-ai-schedule" onclick="runGeminiScheduleScan()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+                      ✨ วิเคราะห์ตารางเรียนอีกครั้ง
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="schedule-ai-loading" class="hidden rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-300/60 p-3.5 text-center space-y-1">
+                <div class="text-xs sm:text-sm font-bold text-indigo-800 dark:text-indigo-200 animate-pulse">⏳ AI กำลังอ่านตารางเรียนจากรูปภาพ...</div>
+                <div class="text-[11px] text-muted">ใช้เวลาประมาณ 2–5 วินาที</div>
+              </div>
+
+              <div id="schedule-ai-error" class="hidden rounded-xl bg-[#FBE4E8] border border-[#8B1230]/30 p-3 text-xs text-[#8B1230] font-semibold leading-relaxed"></div>
+
+              <!-- Preview & Edit Extracted Schedule Slots -->
+              <div id="schedule-ai-results-section" class="hidden space-y-3 pt-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span id="schedule-ai-results-count" class="text-xs sm:text-sm font-bold text-[#14213D]">พบคาบเรียน 0 รายการ (ตรวจสอบ/แก้ไขก่อนนำเข้าได้):</span>
+                  <button type="button" onclick="addEmptyAiScheduleSlot()" class="px-2.5 py-1 rounded-lg border border-cardBorder bg-pageBg hover:bg-slate-200 text-[#14213D] text-[11px] font-bold">
+                    + เพิ่มคาบเรียน
                   </button>
                 </div>
-                <pre id="ai-prompt-text" class="text-[11px] sm:text-xs text-[#14213D] bg-pageBg/70 rounded-lg p-2.5 whitespace-pre-wrap font-sans leading-relaxed select-all">แปลงตารางเรียนจากรูปภาพนี้ให้อยู่ในรูปแบบข้อความบรรทัดละ 1 คาบเรียน ตามรูปแบบนี้เท่านั้น ไม่ต้องมีคำอธิบายเพิ่ม:
+                <div id="schedule-ai-results-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-cardBorder">
+                  <button type="button" onclick="confirmAddAiScheduleSlots(false)" class="px-4 py-2 rounded-xl border border-cardBorder bg-pageBg hover:bg-slate-200 text-[#14213D] text-xs sm:text-sm font-bold transition">
+                    + เพิ่มต่อจากวิชาเดิม
+                  </button>
+                  <button type="button" onclick="confirmAddAiScheduleSlots(true)" class="theme-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-black/10 transition active:scale-95">
+                    แทนที่วิชาทั้งหมดด้วยชุดนี้
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notice when Gemini API Key is not set yet -->
+            <div id="schedule-ai-nokey-box" class="rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-300/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="text-xs sm:text-sm font-bold text-[#92400E] dark:text-amber-300">🔑 ยังไม่ได้ใส่ Gemini API Key</div>
+                <p class="text-xs text-muted">ใส่ API Key ฟรีในหน้าตั้งค่า เพื่ออัปโหลดรูปตารางเรียนให้ AI ดึงรายวิชาอัตโนมัติในคลิกเดียว</p>
+              </div>
+              <button type="button" onclick="switchTab('settings')" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+                ไปหน้าใส่ API Key →
+              </button>
+            </div>
+
+            <!-- Collapsible Manual Prompt / Text Fallback -->
+            <div class="border-t border-cardBorder pt-2.5">
+              <button type="button" onclick="toggleManualPromptFallback()" class="w-full flex items-center justify-between text-left py-1 text-xs font-bold text-muted hover:text-[#14213D]">
+                <span>📋 ตัวเลือกสำรอง: คัดลอก Prompt ไปถาม AI ภายนอก / วางข้อความเอง</span>
+                <span id="manual-prompt-fallback-arrow">แสดง ▼</span>
+              </button>
+              <div id="manual-prompt-fallback-body" class="hidden pt-2.5 space-y-2.5">
+                <div class="bg-pageBg rounded-xl border border-cardBorder p-2.5 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-teal-700 dark:text-teal-400">คำสั่ง (Prompt) สำหรับส่งให้ AI:</span>
+                    <button type="button" onclick="copyAiPrompt()" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#0F766E] hover:bg-teal-800 text-white text-[11px] font-bold transition active:scale-95">
+                      📋 คัดลอก Prompt
+                    </button>
+                  </div>
+                  <pre id="ai-prompt-text" class="text-[11px] sm:text-xs text-[#14213D] bg-white rounded-lg p-2.5 whitespace-pre-wrap font-sans leading-relaxed select-all">แปลงตารางเรียนจากรูปภาพนี้ให้อยู่ในรูปแบบข้อความบรรทัดละ 1 คาบเรียน ตามรูปแบบนี้เท่านั้น ไม่ต้องมีคำอธิบายเพิ่ม:
 รหัสวิชา | ชื่อวิชา | วัน | เวลาเริ่ม-เวลาเลิก | ห้องเรียน
 
 เงื่อนไข:
 - วัน: จันทร์, อังคาร, พุธ, พฤหัสบดี, ศุกร์, เสาร์, อาทิตย์
 - ใช้เวลาแบบ 24 ชั่วโมง คั่นด้วยขีดกลาง (เช่น 09:00-12:00)
 - หากในรูปไม่ระบุห้องเรียน ให้ใส่คำว่า ห้อง N/A</pre>
+                </div>
+                <textarea id="bulk-paste-area" rows="3" placeholder="วางข้อความตารางเรียนที่ได้จาก AI ที่นี่..." class="w-full p-3 rounded-xl bg-pageBg border border-cardBorder text-xs sm:text-sm text-[#14213D] focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  <button type="button" onclick="parseAndImportBulkCourses(false)" class="px-3.5 py-1.5 rounded-xl border border-cardBorder bg-pageBg hover:bg-slate-200 text-[#14213D] text-xs font-bold transition">
+                    + เพิ่มต่อจากวิชาเดิม
+                  </button>
+                  <button type="button" onclick="parseAndImportBulkCourses(true)" class="theme-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold border border-black/10">
+                    แทนที่วิชาทั้งหมดด้วยชุดนี้
+                  </button>
+                </div>
               </div>
-            </div>
-
-            <textarea id="bulk-paste-area" rows="4" placeholder="วางข้อความตารางเรียนที่ได้จาก AI ที่นี่..." class="w-full p-3 rounded-xl bg-pageBg border border-cardBorder text-xs sm:text-sm text-[#14213D] focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
-            <div class="flex flex-wrap items-center justify-end gap-2">
-              <button type="button" onclick="parseAndImportBulkCourses(false)" class="px-4 py-2 rounded-xl border border-cardBorder bg-pageBg hover:bg-slate-200 text-[#14213D] text-xs sm:text-sm font-bold transition">
-                + เพิ่มต่อจากวิชาเดิม
-              </button>
-              <button type="button" onclick="parseAndImportBulkCourses(true)" class="theme-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-black/10">
-                แทนที่วิชาทั้งหมดด้วยชุดนี้
-              </button>
             </div>
           </div>
 
-          <!-- Paired Side-by-Side: "เพิ่มวิชาเอง" & "นำเข้าจากรหัสแชร์" -->
+          <!-- Paired Side-by-Side: "นำเข้าจากรหัสแชร์" & Collapsible "เพิ่มวิชาเอง" -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <!-- Left: เพิ่มวิชาเอง -->
-            <div class="lg:col-span-7 bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs space-y-3.5">
-              <div class="flex items-center justify-between">
-                <h4 id="course-form-title" class="text-base font-bold text-[#14213D] flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                  <span>➕ เพิ่มวิชาเอง</span>
-                </h4>
-                <button type="button" id="btn-cancel-course-edit" onclick="cancelCourseEdit()" class="hidden text-xs font-bold text-muted hover:text-[#14213D]">ยกเลิกแก้ไข</button>
-              </div>
-
-              <form id="single-course-form" onsubmit="handleSaveCourse(event)" class="space-y-3">
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-xs font-bold text-muted mb-1">รหัสวิชา</label>
-                    <input type="text" id="c-inp-code" placeholder="เช่น 04313201" required class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-muted mb-1">วันที่เรียน</label>
-                    <select id="c-inp-dow" class="w-full h-10 px-3 rounded-xl theme-soft-input border text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy transition-colors">
-                      <option value="1">จันทร์</option>
-                      <option value="2">อังคาร</option>
-                      <option value="3">พุธ</option>
-                      <option value="4">พฤหัสบดี</option>
-                      <option value="5">ศุกร์</option>
-                      <option value="6">เสาร์</option>
-                      <option value="0">อาทิตย์</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-muted mb-1">ชื่อวิชา</label>
-                  <input type="text" id="c-inp-name" placeholder="กรอกชื่อวิชา" required class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
-                </div>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-xs font-bold text-muted mb-1">เวลาเรียน</label>
-                    <input type="text" id="c-inp-time" placeholder="09:00-12:00" required class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-muted mb-1">ชุดสีป้ายวิชา</label>
-                    <select id="c-inp-theme" class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy"></select>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-xs font-bold text-muted mb-1">ห้องเรียน</label>
-                    <input type="text" id="c-inp-room" placeholder="ระบุห้องเรียน (ไม่บังคับ)" class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-bold text-muted mb-1">ช่องทางส่งงาน (LINE / Teams)</label>
-                    <input type="text" id="c-inp-info" placeholder="เช่น กลุ่ม LINE วิชา (ไม่บังคับ)" class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
-                  </div>
-                </div>
-
-                <button type="submit" id="btn-save-course" class="w-full py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm transition active:scale-95">
-                  + บันทึกรายวิชา
-                </button>
-              </form>
-            </div>
-
-            <!-- Right: นำเข้าจากรหัสแชร์ -->
-            <div class="lg:col-span-5 bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs space-y-3.5">
+            <!-- Left: นำเข้าจากรหัสแชร์ -->
+            <div class="lg:col-span-6 bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs space-y-3.5">
               <h4 class="text-base font-bold text-[#14213D] flex items-center gap-2">
                 <span>🤝</span>
                 <span>นำเข้าจากรหัสแชร์ / แชร์ชุดวิชา</span>
@@ -705,6 +712,78 @@
                 <button type="button" id="btn-copy-preset" onclick="copyCoursePresetCode()" class="w-full py-2.5 px-4 rounded-xl border border-teal-600/40 bg-teal-50/70 dark:bg-teal-950/40 hover:bg-teal-100 text-teal-800 dark:text-teal-300 text-xs sm:text-sm font-bold transition active:scale-95">
                   📤 สร้างและคัดลอกรหัสชุดวิชา (cld + ตัวเลข 5 หลัก)
                 </button>
+              </div>
+            </div>
+
+            <!-- Right: Collapsible เพิ่มวิชาเอง (ย่อลง) -->
+            <div class="lg:col-span-6 bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-xs">
+              <button type="button" onclick="toggleManualCourseDrawer()" class="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-pageBg/60 transition">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                  <div>
+                    <h4 id="course-form-title" class="text-sm sm:text-base font-bold text-[#14213D]">➕ เพิ่มวิชาเอง / แก้ไขรายวิชา</h4>
+                    <p class="text-[11px] text-muted">กดเพื่อเปิดฟอร์มกรอกรหัสวิชา ชื่อวิชา เวลาเรียน และห้องเรียนทีละวิชา</p>
+                  </div>
+                </div>
+                <span id="manual-course-drawer-arrow" class="shrink-0 text-xs font-bold text-muted">เปิดฟอร์ม ▼</span>
+              </button>
+
+              <div id="manual-course-drawer-body" class="hidden border-t border-cardBorder p-4 sm:p-5 space-y-3 bg-pageBg/25">
+                <div class="flex justify-end">
+                  <button type="button" id="btn-cancel-course-edit" onclick="cancelCourseEdit()" class="hidden text-xs font-bold text-[#8B1230] hover:underline">✕ ยกเลิกการแก้ไข</button>
+                </div>
+
+                <form id="single-course-form" onsubmit="handleSaveCourse(event)" class="space-y-3">
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-xs font-bold text-muted mb-1">รหัสวิชา</label>
+                      <input type="text" id="c-inp-code" placeholder="เช่น 04313201" required class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-muted mb-1">วันที่เรียน</label>
+                      <select id="c-inp-dow" class="w-full h-10 px-3 rounded-xl theme-soft-input border text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy transition-colors">
+                        <option value="1">จันทร์</option>
+                        <option value="2">อังคาร</option>
+                        <option value="3">พุธ</option>
+                        <option value="4">พฤหัสบดี</option>
+                        <option value="5">ศุกร์</option>
+                        <option value="6">เสาร์</option>
+                        <option value="0">อาทิตย์</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-muted mb-1">ชื่อวิชา</label>
+                    <input type="text" id="c-inp-name" placeholder="กรอกชื่อวิชา" required class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-xs font-bold text-muted mb-1">เวลาเรียน</label>
+                      <input type="text" id="c-inp-time" placeholder="09:00-12:00" required class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-muted mb-1">ชุดสีป้ายวิชา</label>
+                      <select id="c-inp-theme" class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy"></select>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-xs font-bold text-muted mb-1">ห้องเรียน</label>
+                      <input type="text" id="c-inp-room" placeholder="ระบุห้องเรียน (ไม่บังคับ)" class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-muted mb-1">ช่องทางส่งงาน (LINE / Teams)</label>
+                      <input type="text" id="c-inp-info" placeholder="เช่น กลุ่ม LINE วิชา (ไม่บังคับ)" class="w-full h-10 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+                    </div>
+                  </div>
+
+                  <button type="submit" id="btn-save-course" class="w-full py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm transition active:scale-95">
+                    + บันทึกรายวิชา
+                  </button>
+                </form>
               </div>
             </div>
           </div>
@@ -957,23 +1036,29 @@
           <div id="cloud-error-hint" class="hidden rounded-xl bg-[#FBE4E8] border border-[#8B1230]/30 p-3 text-xs text-[#8B1230] leading-relaxed"></div>
         </div>
 
-        <!-- 2. JSON File Backup & Restore Card -->
-        <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-xs space-y-3.5">
-          <div class="flex items-center gap-2 border-b border-cardBorder pb-3">
-            <span class="text-xl">💾</span>
-            <h3 class="text-base font-bold text-[#14213D]">สำรองและกู้คืนไฟล์ JSON</h3>
-          </div>
-          <p class="text-xs sm:text-sm text-muted">
-            ดาวน์โหลดข้อมูลทั้งหมดเก็บเป็นไฟล์ <code class="font-bold">.json</code> หรือเลือกไฟล์สำรองเดิมเพื่อกู้คืนข้อมูลเข้าเครื่องนี้
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button type="button" onclick="exportBackupData()" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
-              <span>📥 ดาวน์โหลดไฟล์สำรอง (.json)</span>
-            </button>
-            <label class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-cardBorder bg-pageBg hover:bg-slate-200 text-[#14213D] text-xs sm:text-sm font-bold cursor-pointer transition active:scale-95">
-              <span>📤 เลือกไฟล์ .json กู้คืนข้อมูล</span>
-              <input type="file" accept=".json,application/json" onchange="importBackupData(event)" class="hidden" />
-            </label>
+        <!-- 2. Collapsible JSON File Backup & Restore Card (ย่อลง) -->
+        <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-xs">
+          <button type="button" onclick="toggleJsonBackupDrawer()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-pageBg/60 transition">
+            <div class="flex items-center gap-2">
+              <span class="text-base">💾</span>
+              <span class="text-sm font-bold text-[#14213D]">สำรองและกู้คืนไฟล์ JSON</span>
+            </div>
+            <span id="json-backup-arrow" class="text-xs font-bold text-muted">แสดงตัวเลือก ▼</span>
+          </button>
+
+          <div id="json-backup-body" class="hidden border-t border-cardBorder p-5 space-y-3 bg-pageBg/30">
+            <p class="text-xs sm:text-sm text-muted">
+              ดาวน์โหลดข้อมูลทั้งหมดเก็บเป็นไฟล์ <code class="font-bold">.json</code> หรือเลือกไฟล์สำรองเดิมเพื่อกู้คืนข้อมูลเข้าเครื่องนี้
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="exportBackupData()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+                <span>📥 ดาวน์โหลดไฟล์สำรอง (.json)</span>
+              </button>
+              <label class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-cardBorder bg-white hover:bg-slate-200 text-[#14213D] text-xs sm:text-sm font-bold cursor-pointer transition active:scale-95">
+                <span>📤 เลือกไฟล์ .json กู้คืนข้อมูล</span>
+                <input type="file" accept=".json,application/json" onchange="importBackupData(event)" class="hidden" />
+              </label>
+            </div>
           </div>
         </div>
 
@@ -2744,6 +2829,33 @@
       }
     }
 
+    function toggleManualPromptFallback(forceState) {
+      const body = document.getElementById('manual-prompt-fallback-body');
+      const arrow = document.getElementById('manual-prompt-fallback-arrow');
+      if (!body) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : body.classList.contains('hidden');
+      body.classList.toggle('hidden', !shouldShow);
+      if (arrow) arrow.textContent = shouldShow ? 'ซ่อน ▲' : 'แสดง ▼';
+    }
+
+    function toggleManualCourseDrawer(forceState) {
+      const body = document.getElementById('manual-course-drawer-body');
+      const arrow = document.getElementById('manual-course-drawer-arrow');
+      if (!body) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : body.classList.contains('hidden');
+      body.classList.toggle('hidden', !shouldShow);
+      if (arrow) arrow.textContent = shouldShow ? 'ซ่อนฟอร์ม ▲' : 'เปิดฟอร์ม ▼';
+    }
+
+    function toggleJsonBackupDrawer(forceState) {
+      const body = document.getElementById('json-backup-body');
+      const arrow = document.getElementById('json-backup-arrow');
+      if (!body) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : body.classList.contains('hidden');
+      body.classList.toggle('hidden', !shouldShow);
+      if (arrow) arrow.textContent = shouldShow ? 'ซ่อนตัวเลือก ▲' : 'แสดงตัวเลือก ▼';
+    }
+
     function toggleAdvancedSyncPanel() {
       const panel = document.getElementById('advanced-sync-panel');
       const arrow = document.getElementById('advanced-sync-arrow');
@@ -3112,7 +3224,8 @@
       const c = courses.find(x => x.id === id);
       if (!c) return;
       editingCourseId = id;
-      document.getElementById('course-form-title').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span><span class="text-blue-700 dark:text-blue-400">แก้ไขรายวิชา</span>`;
+      toggleManualCourseDrawer(true);
+      document.getElementById('course-form-title').innerHTML = `<span class="text-blue-700 dark:text-blue-400">✎ แก้ไขรายวิชา</span>`;
       document.getElementById('btn-cancel-course-edit').classList.remove('hidden');
       document.getElementById('c-inp-code').value = c.code;
       document.getElementById('c-inp-name').value = c.name;
@@ -3131,7 +3244,7 @@
 
     function cancelCourseEdit() {
       editingCourseId = null;
-      document.getElementById('course-form-title').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span><span>➕ เพิ่มวิชาเอง</span>`;
+      document.getElementById('course-form-title').textContent = '➕ เพิ่มวิชาเอง / แก้ไขรายวิชา';
       document.getElementById('btn-cancel-course-edit').classList.add('hidden');
       document.getElementById('single-course-form').reset();
       const btn = document.getElementById('btn-save-course');
@@ -5919,6 +6032,21 @@
       if (scanBtn) {
         scanBtn.classList.toggle('hidden', !hasKey);
       }
+
+      const schedReadyBox = document.getElementById('schedule-ai-ready-box');
+      const schedNoKeyBox = document.getElementById('schedule-ai-nokey-box');
+      const schedKeyBadge = document.getElementById('schedule-ai-key-badge');
+      if (schedReadyBox) schedReadyBox.classList.toggle('hidden', !hasKey);
+      if (schedNoKeyBox) schedNoKeyBox.classList.toggle('hidden', hasKey);
+      if (schedKeyBadge) {
+        if (hasKey) {
+          schedKeyBadge.textContent = 'AI พร้อมใช้งาน ✓';
+          schedKeyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534]';
+        } else {
+          schedKeyBadge.textContent = 'ยังไม่ใส่ API Key';
+          schedKeyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] text-[#92400E]';
+        }
+      }
     }
 
     function toggleGeminiKeyVisibility() {
@@ -6036,7 +6164,7 @@
       event.target.value = '';
     }
 
-    // Support Ctrl+V pasting image directly when AI scanner modal is open (or on Tasks tab when key is set)
+    // Support Ctrl+V pasting image directly for AI Homework Scanner or AI Timetable Scanner
     document.addEventListener('paste', (e) => {
       if (!getGeminiApiKey()) return;
       const modal = document.getElementById('ai-hw-scanner-modal');
@@ -6051,8 +6179,13 @@
           const file = item.getAsFile();
           if (file) {
             e.preventDefault();
-            if (!isModalOpen) openAiHomeworkScannerModal();
-            processAiInputImageFile(file);
+            if (!isModalOpen && currentTab === 'schedule') {
+              toggleBulkPastePanel(true);
+              processAiScheduleImageFile(file);
+            } else {
+              if (!isModalOpen) openAiHomeworkScannerModal();
+              processAiInputImageFile(file);
+            }
           }
           break;
         }
@@ -6382,6 +6515,296 @@ ${courseCatalog || '- ยังไม่มีรายวิชาในระ�
       saveData();
       renderAll();
       showToast(`✨ เพิ่มการบ้านจาก AI สำเร็จ ${validTasks.length} รายการ!`);
+    }
+
+    // =========================================================================
+    // 11.9 Gemini AI Timetable Scanner (Schedule Tab)
+    // =========================================================================
+    let aiScheduleImageBase64 = '';
+    let aiScheduleImageMime = 'image/jpeg';
+    let aiExtractedScheduleSlots = [];
+
+    async function processAiScheduleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น');
+        return;
+      }
+      try {
+        const compressed = await compressImageFileToBase64(file);
+        aiScheduleImageBase64 = compressed.base64;
+        aiScheduleImageMime = compressed.mimeType;
+
+        document.getElementById('schedule-ai-img-preview').src = compressed.dataUrl;
+        document.getElementById('schedule-ai-placeholder').classList.add('hidden');
+        document.getElementById('schedule-ai-preview-box').classList.remove('hidden');
+        document.getElementById('schedule-ai-error').classList.add('hidden');
+
+        await runGeminiScheduleScan();
+      } catch (err) {
+        showToast(err.message || 'เกิดข้อผิดพลาดในการโหลดรูปภาพ');
+      }
+    }
+
+    function handleAiScheduleImageSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (file) {
+        processAiScheduleImageFile(file);
+      }
+      event.target.value = '';
+    }
+
+    async function runGeminiScheduleScan() {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        showToast('กรุณาใส่ Gemini API Key ในหน้าตั้งค่าก่อน');
+        return;
+      }
+      if (!aiScheduleImageBase64) {
+        showToast('กรุณาเลือกรูปตารางเรียนก่อน');
+        return;
+      }
+
+      const loadingEl = document.getElementById('schedule-ai-loading');
+      const errorEl = document.getElementById('schedule-ai-error');
+      const resultsSec = document.getElementById('schedule-ai-results-section');
+      const runBtn = document.getElementById('btn-run-ai-schedule');
+
+      loadingEl.classList.remove('hidden');
+      errorEl.classList.add('hidden');
+      resultsSec.classList.add('hidden');
+      if (runBtn) runBtn.disabled = true;
+
+      try {
+        const promptText = `วิเคราะห์รูปภาพตารางเรียนนี้และดึงข้อมูลทุกคาบเรียนออกมาให้ครบถ้วน
+กติกาการตอบกลับ (ตอบเป็น JSON Array เท่านั้น):
+1. "code": รหัสวิชา (เช่น "04313201" หากในรูปไม่มีให้ใส่ "COURSE")
+2. "name": ชื่อวิชาเต็มตามที่ปรากฏในรูป (หากมีทั้งชื่อไทยและอังกฤษให้คงไว้ให้ครบ)
+3. "dow": วันเรียนเป็นตัวเลข 0-6 เท่านั้น โดย 0=อาทิตย์, 1=จันทร์, 2=อังคาร, 3=พุธ, 4=พฤหัสบดี, 5=ศุกร์, 6=เสาร์
+4. "time": เวลาเรียนรูปแบบ 24 ชั่วโมง คั่นด้วยขีดกลาง (เช่น "09:00-12:00" หรือ "13:00-16:00")
+5. "room": ห้องเรียนหรืออาคารเรียน (หากในรูปไม่ระบุห้องเรียน ให้ใส่คำว่า "ห้อง N/A")
+หมายเหตุ: หาก 1 วิชาเรียนหลายวันหรือหลายช่วงเวลา ให้แยกออกมาเป็นคนละ Object ตามแต่ละคาบเรียน`;
+
+        const requestBody = {
+          contents: [{
+            parts: [
+              { text: promptText },
+              {
+                inlineData: {
+                  mimeType: aiScheduleImageMime,
+                  data: aiScheduleImageBase64
+                }
+              }
+            ]
+          }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  code: { type: 'STRING' },
+                  name: { type: 'STRING' },
+                  dow: { type: 'INTEGER' },
+                  time: { type: 'STRING' },
+                  room: { type: 'STRING' }
+                },
+                required: ['code', 'name', 'dow', 'time', 'room']
+              }
+            }
+          }
+        };
+
+        const modelCandidates = [
+          'gemini-3-flash-preview',
+          'gemini-2.5-flash',
+          'gemini-2.5-flash-lite',
+          'gemini-flash-latest'
+        ];
+
+        let responseData = null;
+        let lastErrorMsg = '';
+
+        for (const modelName of modelCandidates) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody)
+          });
+          const json = await res.json();
+          if (res.ok) {
+            responseData = json;
+            break;
+          } else {
+            lastErrorMsg = (json && json.error && json.error.message) || `HTTP ${res.status}`;
+            if (/api[_\s-]?key|permission|unauthorized|forbidden/i.test(lastErrorMsg) || res.status === 401 || res.status === 403) {
+              break;
+            }
+          }
+        }
+
+        if (!responseData) {
+          throw new Error(lastErrorMsg || 'ไม่สามารถเชื่อมต่อ Gemini API ได้');
+        }
+
+        const rawText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleanedJson);
+
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('AI ไม่พบข้อมูลรายวิชาในรูปภาพตารางเรียนนี้');
+        }
+
+        aiExtractedScheduleSlots = parsed.map((item) => {
+          const dowNum = Number(item.dow);
+          const validDow = (!Number.isNaN(dowNum) && dowNum >= 0 && dowNum <= 6) ? dowNum : detectThaiDow(String(item.dow || ''));
+          const timeClean = String(item.time || '').trim().replace(/\./g, ':').replace(/\s*[-–—]\s*/g, '–');
+          const roomClean = String(item.room || '').trim() || 'ห้อง N/A';
+          return {
+            code: String(item.code || 'COURSE').trim() || 'COURSE',
+            name: String(item.name || '').trim(),
+            dow: validDow,
+            time: timeClean || '09:00–12:00',
+            room: roomClean
+          };
+        }).filter(s => s.name.length > 0);
+
+        if (aiExtractedScheduleSlots.length === 0) {
+          throw new Error('ไม่พบชื่อวิชาที่สามารถนำเข้าได้');
+        }
+
+        renderAiScheduleSlotsList();
+        resultsSec.classList.remove('hidden');
+        showToast(`✨ AI อ่านตารางเรียนพบ ${aiExtractedScheduleSlots.length} คาบเรียน!`);
+      } catch (err) {
+        console.error('Gemini schedule scan error:', err);
+        errorEl.textContent = '⚠️ วิเคราะห์ตารางเรียนไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบ API Key หรืออินเทอร์เน็ต');
+        errorEl.classList.remove('hidden');
+      } finally {
+        loadingEl.classList.add('hidden');
+        if (runBtn) runBtn.disabled = false;
+      }
+    }
+
+    function renderAiScheduleSlotsList() {
+      const countEl = document.getElementById('schedule-ai-results-count');
+      const listEl = document.getElementById('schedule-ai-results-list');
+      const secEl = document.getElementById('schedule-ai-results-section');
+
+      countEl.textContent = `พบคาบเรียน ${aiExtractedScheduleSlots.length} รายการ (ตรวจสอบ/แก้ไขก่อนนำเข้าได้):`;
+      if (aiExtractedScheduleSlots.length === 0) {
+        secEl.classList.add('hidden');
+        return;
+      }
+
+      listEl.innerHTML = aiExtractedScheduleSlots.map((slot, index) => {
+        const dowOptions = THAI_DOW.map((dayName, dIdx) =>
+          `<option value="${dIdx}" ${dIdx === Number(slot.dow) ? 'selected' : ''}>${dayName}</option>`
+        ).join('');
+
+        return `
+          <div class="rounded-xl border border-cardBorder bg-pageBg/60 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">คาบที่ ${index + 1}</span>
+              <button type="button" onclick="removeAiScheduleSlot(${index})" class="text-xs font-bold text-[#8B1230] hover:underline">ลบ ✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">รหัสวิชา</label>
+                <input type="text" value="${escapeHTML(slot.code)}" onchange="aiExtractedScheduleSlots[${index}].code = this.value.trim()" class="w-full h-9 px-2.5 rounded-lg bg-white border border-cardBorder text-xs font-bold text-[#14213D]" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">ชื่อวิชา</label>
+                <input type="text" value="${escapeHTML(slot.name)}" onchange="aiExtractedScheduleSlots[${index}].name = this.value.trim()" class="w-full h-9 px-2.5 rounded-lg bg-white border border-cardBorder text-xs font-bold text-[#14213D]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">วันเรียน</label>
+                <select onchange="aiExtractedScheduleSlots[${index}].dow = Number(this.value)" class="w-full h-9 px-2 rounded-lg bg-white border border-cardBorder text-xs font-bold text-[#14213D]">
+                  ${dowOptions}
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">เวลาเรียน</label>
+                <input type="text" value="${escapeHTML(slot.time)}" onchange="aiExtractedScheduleSlots[${index}].time = this.value.trim().replace(/\./g, ':').replace(/\s*[-–—]\s*/g, '–')" class="w-full h-9 px-2.5 rounded-lg bg-white border border-cardBorder text-xs font-semibold text-[#14213D]" />
+              </div>
+              <div class="sm:col-span-12">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">ห้องเรียน / ช่องทางส่งงาน</label>
+                <input type="text" value="${escapeHTML(slot.room)}" onchange="aiExtractedScheduleSlots[${index}].room = this.value.trim() || 'ห้อง N/A'" class="w-full h-8 px-2.5 rounded-lg bg-white border border-cardBorder text-xs text-[#14213D]" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addEmptyAiScheduleSlot() {
+      aiExtractedScheduleSlots.push({
+        code: 'COURSE',
+        name: '',
+        dow: 1,
+        time: '09:00–12:00',
+        room: 'ห้อง N/A'
+      });
+      renderAiScheduleSlotsList();
+    }
+
+    function removeAiScheduleSlot(index) {
+      aiExtractedScheduleSlots.splice(index, 1);
+      renderAiScheduleSlotsList();
+    }
+
+    function confirmAddAiScheduleSlots(replaceAll) {
+      const validSlots = aiExtractedScheduleSlots.filter(s => String(s.name || '').trim().length > 0);
+      if (validSlots.length === 0) {
+        showToast('ไม่มีรายการคาบเรียนที่ถูกต้องสำหรับนำเข้า');
+        return;
+      }
+
+      const existingList = replaceAll ? [] : [...courses];
+      const themeBySubjectKey = new Map();
+      existingList.forEach(c => {
+        themeBySubjectKey.set(`${c.code}::${c.name}`, { bg: c.bg, fg: c.fg, dot: c.dot });
+      });
+
+      const newCourses = validSlots.map((slot, idx) => {
+        const code = String(slot.code || 'COURSE').trim() || 'COURSE';
+        const name = String(slot.name || '').trim();
+        const subjKey = `${code}::${name}`;
+        let theme = themeBySubjectKey.get(subjKey);
+        if (!theme) {
+          theme = PASTEL_THEMES[themeBySubjectKey.size % PASTEL_THEMES.length];
+          themeBySubjectKey.set(subjKey, theme);
+        }
+        const roomVal = String(slot.room || '').trim() || 'ห้อง N/A';
+        return {
+          id: 'c-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5),
+          code,
+          name,
+          dow: Number(slot.dow ?? 1),
+          time: String(slot.time || '09:00–12:00').trim().replace(/\./g, ':').replace(/\s*[-–—]\s*/g, '–'),
+          room: roomVal,
+          info: roomVal !== 'ห้อง N/A' ? roomVal : '',
+          bg: theme.bg,
+          fg: theme.fg,
+          dot: theme.dot
+        };
+      });
+
+      courses = replaceAll ? newCourses : [...courses, ...newCourses];
+      const uniqueCount = getUniqueCoursesByName().length;
+
+      aiExtractedScheduleSlots = [];
+      aiScheduleImageBase64 = '';
+      document.getElementById('schedule-ai-preview-box').classList.add('hidden');
+      document.getElementById('schedule-ai-placeholder').classList.remove('hidden');
+      document.getElementById('schedule-ai-results-section').classList.add('hidden');
+
+      saveData();
+      syncSubjectDropdown();
+      renderAll();
+      showToast(`✨ นำเข้าตารางเรียนจาก AI สำเร็จ ${uniqueCount} รายวิชา (${newCourses.length} คาบ)!`);
     }
 
     // =========================================================================
