@@ -21,12 +21,46 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
+    (function applyEarlyThemeAndDarkMode() {
+      try {
+        const raw = localStorage.getItem('hwlist_local_profile_v1');
+        if (raw) {
+          const prof = JSON.parse(raw);
+          if (prof && prof.darkMode) {
+            document.documentElement.classList.add('dark');
+          }
+          const themeMap = {
+            'pastel-blue':     { p: '#8AB4F8', s: '#6EA0F2', soft: '#E4EEFF', t: '#14213D', st: '#263B5E' },
+            'pastel-sky':      { p: '#93D5F6', s: '#74C4ED', soft: '#E5F5FD', t: '#123347', st: '#234C66' },
+            'pastel-mint':     { p: '#8CE0CE', s: '#6FD1BC', soft: '#E2F8F3', t: '#0F3D34', st: '#1E594E' },
+            'pastel-sage':     { p: '#A8DFAF', s: '#8ED197', soft: '#E8F8EA', t: '#163B1C', st: '#26572E' },
+            'pastel-lavender': { p: '#C4B0F9', s: '#B097F4', soft: '#F0EBFE', t: '#2B1859', st: '#42297A' },
+            'pastel-lilac':    { p: '#E0B4F3', s: '#D19BE8', soft: '#F7ECFC', t: '#3F1752', st: '#5A2773' },
+            'pastel-pink':     { p: '#F7B5CD', s: '#EE9BB9', soft: '#FDEBF2', t: '#57152E', st: '#752342' },
+            'pastel-peach':    { p: '#F9C49E', s: '#F2B080', soft: '#FEF0E6', t: '#57280B', st: '#753B17' },
+            'pastel-lemon':    { p: '#F6DF8B', s: '#ECD06C', soft: '#FDF7E2', t: '#4D3B06', st: '#6B5410' },
+            'pastel-slate':    { p: '#B6C4D8', s: '#9EB0C9', soft: '#ECF0F6', t: '#1E293B', st: '#334155' }
+          };
+          const th = themeMap[prof && prof.themeId];
+          if (th) {
+            const r = document.documentElement.style;
+            r.setProperty('--theme-primary', th.p);
+            r.setProperty('--theme-secondary', th.s);
+            r.setProperty('--theme-soft', th.soft);
+            r.setProperty('--theme-text', th.t);
+            r.setProperty('--theme-subtext', th.st);
+          }
+        }
+      } catch {}
+    })();
+  </script>
+  <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Leelawadee UI"', '"Sarabun"', '"Noto Sans Thai"', 'sans-serif'],
+            sans: ['"Sarabun"', '"Noto Sans Thai"', '"Leelawadee UI"', 'sans-serif'],
           },
           colors: {
             pageBg: '#F3F4F8',
@@ -48,7 +82,7 @@
       --theme-soft: #E4EEFF;
     }
     body {
-      font-family: 'Leelawadee UI', 'Sarabun', 'Noto Sans Thai', sans-serif;
+      font-family: 'Sarabun', 'Noto Sans Thai', 'Leelawadee UI', sans-serif;
       background-color: #F3F4F8;
       color: #14213D;
       -webkit-tap-highlight-color: transparent;
@@ -183,6 +217,59 @@
       background-color: color-mix(in srgb, var(--theme-primary) 22%, #0F172A) !important;
       border-color: color-mix(in srgb, var(--theme-primary) 40%, #334155) !important;
     }
+    html.dark .dark-card-soft {
+      background-color: #0F172A !important;
+      border-color: #334155 !important;
+      color: #F1F5F9 !important;
+    }
+    /* Modern Toggle Switch */
+    .ui-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .ui-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .ui-switch-slider {
+      position: absolute;
+      inset: 0;
+      background-color: #CBD5E1;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease;
+      cursor: pointer;
+    }
+    html.dark .ui-switch-slider {
+      background-color: #475569;
+    }
+    .ui-switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background-color: #FFFFFF;
+      border-radius: 9999px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+    .ui-switch input:checked + .ui-switch-slider {
+      background-color: #0F766E;
+    }
+    .ui-switch input:checked + .ui-switch-slider::before {
+      transform: translateX(20px);
+    }
+    .ui-switch input:focus-visible + .ui-switch-slider {
+      outline: 2px solid var(--theme-primary);
+      outline-offset: 2px;
+    }
 
     /* Scrollbar & Utilities */
     ::-webkit-scrollbar {
@@ -248,11 +335,11 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-bold tracking-tight leading-snug">Homework List</h1>
-              <button onclick="switchTab('sync')" id="header-cloud-status" title="คลิกเพื่อจัดการรหัสซิงก์ข้ามอุปกรณ์" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 hover:bg-white text-[#14213D] text-xs font-bold transition shadow-2xs border border-black/10">
+              <button onclick="switchTab('sync')" id="header-cloud-status" title="คลิกเพื่อจัดการรหัสซิงก์ข้ามอุปกรณ์" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 hover:bg-white text-[#14213D] text-xs font-bold transition shadow-sm border border-black/10">
                 <span>⏳</span>
                 <span>กำลังเชื่อมต่อคลาวด์...</span>
               </button>
-              <button onclick="openOnlineUsersModal()" id="header-online-status" title="คลิกเพื่อดูรายละเอียดอุปกรณ์ที่กำลังใช้งาน" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 hover:bg-white text-emerald-800 text-xs font-bold transition shadow-2xs border border-emerald-600/30 active:scale-95">
+              <button onclick="openOnlineUsersModal()" id="header-online-status" title="คลิกเพื่อดูรายละเอียดอุปกรณ์ที่กำลังใช้งาน" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 hover:bg-white text-emerald-800 text-xs font-bold transition shadow-sm border border-emerald-600/30 active:scale-95">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>ออนไลน์ 1 คน</span>
               </button>
@@ -262,15 +349,15 @@
 
           <!-- Cleaned Header Action: Only Clear Notification Button -->
           <div class="flex items-center gap-2 self-start sm:self-auto">
-            <button id="btn-header-notif" onclick="openNotifSettingsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white text-[#14213D] border border-black/10 text-xs sm:text-sm font-bold shadow-2xs transition active:scale-95">
+            <button id="btn-header-notif" onclick="openNotifSettingsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white text-[#14213D] border border-black/10 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
               <span>🔔 ตั้งค่าแจ้งเตือน</span>
             </button>
           </div>
         </div>
 
-        <!-- 4 Summary Metric Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
-          <div class="bg-white/95 text-[#14213D] rounded-[14px] p-3.5 sm:p-4 border border-black/10 shadow-xs flex items-center justify-between">
+        <!-- 4 Summary Metric Cards (Only shown on Tasks view) -->
+        <div id="header-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+          <div class="bg-white/95 text-[#14213D] rounded-[14px] p-3.5 sm:p-4 border border-black/10 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-xs font-semibold text-muted">งานค้างทั้งหมด</div>
               <div id="stat-total" class="text-2xl sm:text-3xl font-bold mt-0.5">0</div>
@@ -278,7 +365,7 @@
             <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg" style="background: var(--theme-soft); color: #14213D;">📚</div>
           </div>
 
-          <div class="bg-white/95 text-[#14213D] rounded-[14px] p-3.5 sm:p-4 border border-black/10 shadow-xs flex items-center justify-between">
+          <div class="bg-white/95 text-[#14213D] rounded-[14px] p-3.5 sm:p-4 border border-black/10 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-xs font-semibold text-muted">งานด่วน (ใน 7 วัน)</div>
               <div id="stat-urgent" class="text-2xl sm:text-3xl font-bold text-[#92400E] dark:text-amber-400 mt-0.5">0</div>
@@ -286,7 +373,7 @@
             <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#92400E] flex items-center justify-center font-bold text-lg">⏳</div>
           </div>
 
-          <div class="bg-white/95 text-[#14213D] rounded-[14px] p-3.5 sm:p-4 border border-black/10 shadow-xs flex items-center justify-between">
+          <div class="bg-white/95 text-[#14213D] rounded-[14px] p-3.5 sm:p-4 border border-black/10 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-xs font-semibold text-muted">เลยกำหนด / วันนี้-พรุ่งนี้</div>
               <div id="stat-today" class="text-2xl sm:text-3xl font-bold text-[#8B1230] dark:text-rose-400 mt-0.5">0</div>
@@ -294,7 +381,7 @@
             <div class="w-10 h-10 rounded-xl bg-[#FBE4E8] text-[#8B1230] flex items-center justify-center font-bold text-lg">🔥</div>
           </div>
 
-          <div class="bg-white/95 text-[#14213D] rounded-[14px] p-3.5 sm:p-4 border border-black/10 shadow-xs flex items-center justify-between">
+          <div class="bg-white/95 text-[#14213D] rounded-[14px] p-3.5 sm:p-4 border border-black/10 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-xs font-semibold text-muted">ส่งเสร็จแล้ว</div>
               <div id="stat-done" class="text-2xl sm:text-3xl font-bold text-teal-700 dark:text-teal-400 mt-0.5">0</div>
@@ -340,7 +427,7 @@
       <section id="view-list" class="tab-view space-y-5">
 
         <!-- Top Subject Filter Bar -->
-        <div class="bg-white rounded-[14px] border border-cardBorder p-3 sm:p-3.5 shadow-xs space-y-2">
+        <div class="bg-white rounded-[14px] border border-cardBorder p-3 sm:p-3.5 shadow-sm space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-muted flex items-center gap-1.5">
               <span>🗂️ กรองดูตามรายวิชา:</span>
@@ -355,14 +442,14 @@
         </div>
 
         <!-- Add / Edit Task Card -->
-        <div id="add-form-container" class="hidden md:block bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs">
+        <div id="add-form-container" class="hidden md:block bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h2 id="form-mode-title" class="text-base font-bold text-[#14213D] flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
               <span>เพิ่มการบ้านใหม่</span>
             </h2>
             <div class="flex items-center gap-2">
-              <button type="button" id="btn-open-ai-hw-scanner" onclick="openAiHomeworkScannerModal()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+              <button type="button" id="btn-open-ai-hw-scanner" onclick="openAiHomeworkScannerModal()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
                 <span>✨ สแกนจากรูป (AI)</span>
               </button>
               <button type="button" onclick="toggleMobileForm(false)" class="md:hidden text-xs font-semibold text-muted px-2.5 py-1 rounded-lg bg-pageBg">
@@ -393,7 +480,7 @@
 
             <div class="md:col-span-4">
               <label class="block text-xs font-bold text-muted mb-1.5">วิชา (ตั้งวันส่งตามคาบถัดไปอัตโนมัติ)</label>
-              <select id="inp-subject" onchange="onSubjectChange()" required class="w-full h-11 px-3 rounded-xl bg-pageBg border border-cardBorder text-[#14213D] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+              <select id="inp-subject" onchange="onSubjectChange()" required class="w-full h-11 px-3 rounded-xl bg-[#F3F4F8] dark:bg-slate-900 border border-cardBorder text-slate-900 dark:text-slate-100 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-navy">
               </select>
             </div>
 
@@ -409,7 +496,7 @@
                 <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="hidden px-4 py-2.5 rounded-xl border border-cardBorder bg-pageBg text-[#14213D] font-bold text-sm hover:bg-slate-200 transition">
                   ยกเลิก
                 </button>
-                <button type="submit" id="btn-submit-hw" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm shadow-xs transition active:scale-95">
+                <button type="submit" id="btn-submit-hw" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-sm shadow-sm transition active:scale-95">
                   + เพิ่มงาน
                 </button>
               </div>
@@ -425,7 +512,7 @@
         </div>
 
         <!-- 1. OVERDUE SECTION (แยกกลุ่มงานเลยกำหนด สีแดงด้านบนสุด) -->
-        <div id="section-overdue" class="hidden rounded-2xl border-2 border-[#F43F5E]/45 bg-[#FFF1F2] dark:bg-rose-950/30 p-3.5 sm:p-4 space-y-3 shadow-xs">
+        <div id="section-overdue" class="hidden rounded-2xl border-2 border-[#F43F5E]/45 bg-[#FFF1F2] dark:bg-rose-950/30 p-3.5 sm:p-4 space-y-3 shadow-sm">
           <div class="flex items-center justify-between">
             <h3 class="text-base sm:text-lg font-bold text-[#9F1239] dark:text-rose-300 flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse"></span>
@@ -473,7 +560,7 @@
         </div>
 
         <!-- Share / Import Homework Card (HW + 5 digits) -->
-        <div class="bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs space-y-3.5">
+        <div class="bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-sm space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm sm:text-base font-bold text-[#14213D] flex items-center gap-2">
               <span>📤</span>
@@ -489,7 +576,7 @@
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pt-1">
             <div class="md:col-span-6">
-              <button type="button" id="btn-copy-hw-preset" onclick="copyHomeworkPresetCode()" class="w-full h-10 px-4 rounded-xl border border-teal-600/40 bg-teal-50/80 dark:bg-teal-950/40 hover:bg-teal-100 text-teal-800 dark:text-teal-300 text-xs sm:text-sm font-bold transition active:scale-95 flex items-center justify-center gap-1.5">
+              <button type="button" id="btn-copy-hw-preset" onclick="copyHomeworkPresetCode()" class="w-full h-10 px-4 rounded-xl border border-teal-600/40 bg-teal-50/80 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-900/50 text-teal-800 dark:text-teal-300 text-xs sm:text-sm font-bold transition active:scale-95 flex items-center justify-center gap-1.5">
                 <span>📤 สร้างและคัดลอกรหัสการบ้าน (HW + 5 หลัก)</span>
               </button>
             </div>
@@ -505,7 +592,7 @@
         </div>
 
         <!-- Collapsible Completed History Drawer inside Tasks Tab -->
-        <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-xs">
+        <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-sm">
           <button type="button" onclick="toggleHistoryDrawer()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-pageBg/60 transition">
             <div class="flex items-center gap-2">
               <span class="text-base">🕒</span>
@@ -539,17 +626,17 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 class="text-lg sm:text-xl font-bold text-[#14213D]">ตารางเรียนประจำสัปดาห์</h2>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btn-download-schedule-jpg" onclick="downloadScheduleJPG()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition active:scale-95">
+              <button type="button" id="btn-download-schedule-jpg" onclick="downloadScheduleJPG()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition active:scale-95">
                 <span>🖼️ ดาวน์โหลดตารางเรียน (.JPG)</span>
               </button>
-              <button onclick="downloadFullCalendarICS()" class="theme-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold shadow-xs border border-black/10 active:scale-95">
+              <button onclick="downloadFullCalendarICS()" class="theme-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm border border-black/10 active:scale-95">
                 <span>📅 ส่งออกลงปฏิทิน (.ics)</span>
               </button>
               <span class="md:hidden text-[11px] font-semibold text-muted">← ถ่างนิ้วซูม / เลื่อนซ้าย-ขวา →</span>
             </div>
           </div>
 
-          <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-xs">
+          <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-sm">
             <div id="weekly-timetable-grid" class="overflow-x-auto"></div>
           </div>
         </div>
@@ -562,7 +649,7 @@
               <p class="text-xs text-muted">นำเข้าตารางเรียนจากรูปด้วย AI อัตโนมัติ แชร์ชุดวิชากับเพื่อน หรือเพิ่มรายวิชาเอง</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="toggleBulkPastePanel()" id="btn-toggle-bulk-paste" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition flex items-center gap-1.5 active:scale-95">
+              <button type="button" onclick="toggleBulkPastePanel()" id="btn-toggle-bulk-paste" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 active:scale-95">
                 <span>✨ สแกนตารางเรียนจากรูป (AI)</span>
                 <span id="bulk-paste-arrow">▲</span>
               </button>
@@ -573,7 +660,7 @@
           </div>
 
           <!-- Primary AI Timetable Scanner & Bulk Import Panel -->
-          <div id="bulk-paste-panel" class="bg-white rounded-[14px] border-2 border-indigo-400/50 p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div id="bulk-paste-panel" class="bg-white rounded-[14px] border-2 border-indigo-400/50 p-4 sm:p-5 shadow-sm space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="text-sm sm:text-base font-bold text-[#14213D] flex items-center gap-2">
                 <span>✨</span>
@@ -594,19 +681,19 @@
                   <div class="text-xs sm:text-sm font-bold text-[#14213D]">อัปโหลดภาพแคปตารางเรียน หรือกด <kbd class="px-1.5 py-0.5 rounded bg-white border border-cardBorder font-mono text-xs">Ctrl+V</kbd> วางรูปได้เลย</div>
                   <p class="text-[11px] text-muted">AI จะอ่านรหัสวิชา ชื่อวิชา วันเรียน เวลาเรียน และห้องเรียนให้อัตโนมัติทันที</p>
                   <div class="pt-1">
-                    <button type="button" onclick="document.getElementById('inp-ai-schedule-image').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+                    <button type="button" onclick="document.getElementById('inp-ai-schedule-image').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
                       🖼️ เลือกรูปตารางเรียน
                     </button>
                   </div>
                 </div>
 
                 <div id="schedule-ai-preview-box" class="hidden space-y-2.5">
-                  <img id="schedule-ai-img-preview" src="" alt="ตัวอย่างตารางเรียน" class="max-h-48 mx-auto rounded-xl border border-cardBorder object-contain shadow-xs bg-white" />
+                  <img id="schedule-ai-img-preview" src="" alt="ตัวอย่างตารางเรียน" class="max-h-48 mx-auto rounded-xl border border-cardBorder object-contain shadow-sm bg-white" />
                   <div class="flex flex-wrap items-center justify-center gap-2">
                     <button type="button" onclick="document.getElementById('inp-ai-schedule-image').click()" class="px-3 py-1.5 rounded-lg border border-cardBorder bg-white text-[#14213D] text-xs font-bold hover:bg-pageBg">
                       เปลี่ยนรูปใหม่
                     </button>
-                    <button type="button" id="btn-run-ai-schedule" onclick="runGeminiScheduleScan()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+                    <button type="button" id="btn-run-ai-schedule" onclick="runGeminiScheduleScan()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
                       ✨ วิเคราะห์ตารางเรียนอีกครั้ง
                     </button>
                   </div>
@@ -646,7 +733,7 @@
                 <div class="text-xs sm:text-sm font-bold text-[#92400E] dark:text-amber-300">🔑 ยังไม่ได้ใส่ Gemini API Key</div>
                 <p class="text-xs text-muted">ใส่ API Key ฟรีในหน้าตั้งค่า เพื่ออัปโหลดรูปตารางเรียนให้ AI ดึงรายวิชาอัตโนมัติในคลิกเดียว</p>
               </div>
-              <button type="button" onclick="switchTab('settings')" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+              <button type="button" onclick="switchTab('settings')" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
                 ไปหน้าใส่ API Key →
               </button>
             </div>
@@ -689,7 +776,7 @@
           <!-- Paired Side-by-Side: "นำเข้าจากรหัสแชร์" & Collapsible "เพิ่มวิชาเอง" -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <!-- Left: นำเข้าจากรหัสแชร์ -->
-            <div class="lg:col-span-6 bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="lg:col-span-6 bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-sm space-y-3.5">
               <h4 class="text-base font-bold text-[#14213D] flex items-center gap-2">
                 <span>🤝</span>
                 <span>นำเข้าจากรหัสแชร์ / แชร์ชุดวิชา</span>
@@ -716,7 +803,7 @@
             </div>
 
             <!-- Right: Collapsible เพิ่มวิชาเอง (ย่อลง) -->
-            <div class="lg:col-span-6 bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-xs">
+            <div class="lg:col-span-6 bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-sm">
               <button type="button" onclick="toggleManualCourseDrawer()" class="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-pageBg/60 transition">
                 <div class="flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
@@ -789,7 +876,7 @@
           </div>
 
           <!-- Active Courses List (Edit / Delete) -->
-          <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-xs">
+          <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-sm">
             <div class="theme-surface px-5 py-3.5 flex items-center justify-between border-b border-black/10">
               <h3 class="text-base font-bold">รายวิชาที่ใช้งานอยู่ตอนนี้</h3>
               <span id="manage-course-total" class="text-xs font-semibold opacity-85">0 รายวิชา</span>
@@ -810,17 +897,17 @@
             <p class="text-xs sm:text-sm text-muted">แยกคะแนนที่ได้จริงกับคาดการณ์ คำนวณคะแนนขั้นต่ำที่ต้องทำเพิ่ม และคาดการณ์ GPA รวม</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <button type="button" onclick="syncCoursesIntoGrades(true)" class="px-3 py-2 rounded-xl border border-cardBorder bg-white hover:bg-pageBg text-[#14213D] text-xs font-bold shadow-2xs transition active:scale-95">
+            <button type="button" onclick="syncCoursesIntoGrades(true)" class="px-3 py-2 rounded-xl border border-cardBorder bg-white hover:bg-pageBg text-[#14213D] text-xs font-bold shadow-sm transition active:scale-95">
               🔄 ดึงวิชาจากตารางเรียน
             </button>
-            <button type="button" onclick="openAddCustomGradeSubjectModal()" class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition active:scale-95">
+            <button type="button" onclick="openAddCustomGradeSubjectModal()" class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow-sm transition active:scale-95">
               + เพิ่มวิชาคำนวณเอง
             </button>
           </div>
         </div>
 
         <!-- GPA Summary Banner -->
-        <div class="bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs space-y-3">
+        <div class="bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-sm space-y-3">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="gpa-soft-card rounded-xl p-3.5 border border-black/10 dark:border-slate-700" style="background: var(--theme-soft);">
               <div class="text-xs font-bold text-muted">GPA คาดการณ์รวม</div>
@@ -847,7 +934,7 @@
             </div>
           </div>
 
-          <!-- All-Subjects Selector & GPA Summary List -->
+          <!-- All-Subjects Selector & GPA Summary List (Full Width) -->
           <div class="pt-2 border-t border-cardBorder space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-muted">เลือกรายวิชาที่ต้องการคำนวณ:</span>
@@ -868,7 +955,7 @@
           <h3 class="text-lg font-bold text-[#14213D]">ยังไม่มีรายวิชาสำหรับคำนวณเกรด</h3>
           <p class="text-xs sm:text-sm text-muted">สามารถกดเพิ่มวิชาเอง หรือเพิ่มวิชาในแท็บ <button type="button" onclick="switchTab('schedule')" class="text-teal-700 dark:text-teal-400 font-bold underline">ตารางเรียน</button> แล้วระบบจะดึงมาให้อัตโนมัติ</p>
           <div>
-            <button type="button" onclick="openAddCustomGradeSubjectModal()" class="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+            <button type="button" onclick="openAddCustomGradeSubjectModal()" class="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
               + เพิ่มวิชาคำนวณเอง
             </button>
           </div>
@@ -877,12 +964,12 @@
         <!-- Active Subject Calculator Workspace -->
         <div id="grade-calculator-workspace" class="space-y-5">
           <!-- Subject Header Bar + Credits + Scale Button -->
-          <div class="bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-sm space-y-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-cardBorder pb-3.5">
               <div class="space-y-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span id="active-grade-subj-code" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-[#14213D]">CODE</span>
-                  <h3 id="active-grade-subj-name" class="text-base sm:text-lg font-bold text-[#14213D] truncate">ชื่อวิชา</h3>
+                  <span id="active-grade-subj-code" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold shrink-0" style="background:#E3E6EC; color:#14213D;">CODE</span>
+                  <h3 id="active-grade-subj-name" class="text-base sm:text-lg font-bold text-[#14213D] break-words">ชื่อวิชา</h3>
                   <span id="active-grade-custom-tag" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200">เพิ่มเอง</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -898,7 +985,7 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" onclick="openGradeScaleModal()" class="theme-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold border border-black/10 shadow-2xs transition active:scale-95 flex items-center gap-1.5">
+                <button type="button" onclick="openGradeScaleModal()" class="theme-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold border border-black/10 shadow-sm transition active:scale-95 flex items-center gap-1.5">
                   <span>⚖️ เกณฑ์ตัดเกรด</span>
                   <span id="btn-scale-summary-tag" class="px-1.5 py-0.5 rounded bg-white/80 text-[#14213D] text-[10px]">A≥80</span>
                 </button>
@@ -915,7 +1002,7 @@
                   <span class="text-xs sm:text-sm font-bold text-[#14213D]">สัดส่วนคะแนนรวม:</span>
                   <span id="weight-sum-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DCFCE7] text-[#166534]">100 / 100 คะแนน</span>
                 </div>
-                <button type="button" id="btn-fill-remaining-weight" onclick="addRemainingWeightItem()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+                <button type="button" id="btn-fill-remaining-weight" onclick="addRemainingWeightItem()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition active:scale-95">
                   + เพิ่มส่วนที่เหลือให้ครบ 100
                 </button>
               </div>
@@ -965,7 +1052,7 @@
           </div>
 
           <!-- Target Grade Breakdown Card (Minimum needed from remaining Predicted items) -->
-          <div class="bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div class="bg-white rounded-[14px] border border-cardBorder p-4 sm:p-5 shadow-sm space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-cardBorder pb-3">
               <div>
                 <h3 class="text-base font-bold text-[#14213D]">🎯 เป้าหมายเกรด & คะแนนที่ต้องทำเพิ่ม</h3>
@@ -993,7 +1080,7 @@
         </div>
 
         <!-- 1. Cloud Realtime Sync ID Card -->
-        <div class="bg-white rounded-[14px] border-2 border-teal-600/40 p-5 shadow-xs space-y-4">
+        <div class="bg-white rounded-[14px] border-2 border-teal-600/40 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cardBorder pb-3">
             <div class="flex items-center gap-2">
               <span class="text-xl">☁️</span>
@@ -1037,7 +1124,7 @@
         </div>
 
         <!-- 2. Collapsible JSON File Backup & Restore Card (ย่อลง) -->
-        <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-xs">
+        <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-sm">
           <button type="button" onclick="toggleJsonBackupDrawer()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-pageBg/60 transition">
             <div class="flex items-center gap-2">
               <span class="text-base">💾</span>
@@ -1051,7 +1138,7 @@
               ดาวน์โหลดข้อมูลทั้งหมดเก็บเป็นไฟล์ <code class="font-bold">.json</code> หรือเลือกไฟล์สำรองเดิมเพื่อกู้คืนข้อมูลเข้าเครื่องนี้
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button type="button" onclick="exportBackupData()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+              <button type="button" onclick="exportBackupData()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
                 <span>📥 ดาวน์โหลดไฟล์สำรอง (.json)</span>
               </button>
               <label class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-cardBorder bg-white hover:bg-slate-200 text-[#14213D] text-xs sm:text-sm font-bold cursor-pointer transition active:scale-95">
@@ -1063,7 +1150,7 @@
         </div>
 
         <!-- 3. Hidden Advanced Settings (HWSYNC Code & .txt File Sync) -->
-        <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-xs">
+        <div class="bg-white rounded-[14px] border border-cardBorder overflow-hidden shadow-sm">
           <button type="button" onclick="toggleAdvancedSyncPanel()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-pageBg/60 transition">
             <div class="flex items-center gap-2">
               <span class="text-base">🛠️</span>
@@ -1077,7 +1164,7 @@
             <div class="bg-white rounded-xl border border-cardBorder p-4 space-y-2.5">
               <div class="text-xs sm:text-sm font-bold text-[#14213D]">📱 ย้ายข้อมูลด้วยรหัสข้อความออฟไลน์ (HWSYNC)</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button type="button" onclick="shareFullSyncCode()" class="theme-btn-primary flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold shadow-xs border border-black/10 active:scale-95">
+                <button type="button" onclick="shareFullSyncCode()" class="theme-btn-primary flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm border border-black/10 active:scale-95">
                   <span>📤 แชร์รหัสสำรองข้อมูล</span>
                 </button>
                 <button type="button" onclick="copyFullSyncCode()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-cardBorder bg-pageBg hover:bg-slate-200 text-[#14213D] text-xs font-bold transition active:scale-95">
@@ -1137,14 +1224,14 @@
           <!-- Left Column: Theme & Gemini AI -->
           <div class="lg:col-span-6 space-y-4">
           <!-- Dark Mode & Pastel Theme Picker -->
-          <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-xs space-y-4">
+          <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-cardBorder pb-3">
               <h3 class="text-base font-bold text-[#14213D]">🎨 โหมดแสดงผล & สีธีม</h3>
               <span id="current-theme-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-black/10" style="background: var(--theme-soft); color: #14213D;">น้ำเงินพาสเทล</span>
             </div>
 
             <!-- Dark Mode Toggle Switch -->
-            <label class="flex items-center justify-between p-3.5 rounded-xl border border-cardBorder bg-pageBg/70 cursor-pointer select-none">
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-cardBorder bg-pageBg/70 cursor-pointer select-none">
               <div class="flex items-center gap-3">
                 <span class="text-xl">🌙</span>
                 <div>
@@ -1152,7 +1239,25 @@
                   <div class="text-xs text-muted">ถนอมสายตาเมื่อใช้งานช่วงกลางคืนหรือในที่แสงน้อย</div>
                 </div>
               </div>
-              <input type="checkbox" id="chk-dark-mode" onchange="toggleDarkMode(this.checked)" class="w-5 h-5 accent-[#0F766E] rounded cursor-pointer" />
+              <span class="ui-switch">
+                <input type="checkbox" id="chk-dark-mode" onchange="toggleDarkMode(this.checked)" />
+                <span class="ui-switch-slider"></span>
+              </span>
+            </label>
+
+            <!-- English Subject Name Toggle Switch -->
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-cardBorder bg-pageBg/70 cursor-pointer select-none">
+              <div class="flex items-center gap-3">
+                <span class="text-xl">🔤</span>
+                <div>
+                  <div class="text-sm font-bold text-[#14213D]">ย่อชื่อวิชาแสดงเฉพาะภาษาอังกฤษ</div>
+                  <div class="text-xs text-muted">ซ่อนคำแปลภาษาไทยในวงเล็บ (ถ้าชื่อวิชามีภาษาอังกฤษ)</div>
+                </div>
+              </div>
+              <span class="ui-switch">
+                <input type="checkbox" id="chk-english-subject-only" onchange="toggleEnglishSubjectOnly(this.checked)" />
+                <span class="ui-switch-slider"></span>
+              </span>
             </label>
 
             <div>
@@ -1164,7 +1269,7 @@
           </div>
 
           <!-- Left Bottom: Gemini AI Homework Scanner Key & Guide -->
-          <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-xs space-y-4">
+          <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between gap-2 border-b border-cardBorder pb-3">
               <h3 class="text-base font-bold text-[#14213D]">✨ สแกนการบ้านด้วย AI (Gemini Key)</h3>
               <span id="gemini-key-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]">ยังไม่ใส่ Key</span>
@@ -1196,7 +1301,7 @@
                     👁️
                   </button>
                 </div>
-                <button type="button" onclick="saveGeminiApiKey()" class="shrink-0 h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition active:scale-95">
+                <button type="button" onclick="saveGeminiApiKey()" class="shrink-0 h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
                   บันทึก Key
                 </button>
                 <button type="button" id="btn-remove-gemini-key" onclick="removeGeminiApiKey()" class="hidden shrink-0 h-10 px-3 rounded-xl border border-[#8B1230]/40 bg-[#FBE4E8]/70 hover:bg-[#FBE4E8] text-[#8B1230] text-xs font-bold transition active:scale-95">
@@ -1209,7 +1314,7 @@
 
           <!-- Right: Notification Settings & App Install -->
           <div class="lg:col-span-6 space-y-4">
-            <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-xs space-y-3.5">
+            <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-sm space-y-3.5">
               <div class="flex items-center justify-between border-b border-cardBorder pb-3">
                 <h3 class="text-base font-bold text-[#14213D]">🔔 การแจ้งเตือนกำหนดส่งงาน</h3>
                 <span id="prof-sw-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]">ตรวจสอบระบบ...</span>
@@ -1223,15 +1328,21 @@
                     ⚠️ แจ้งเตือนเฉพาะตอนเปิดหน้าเว็บนี้ค้างไว้เท่านั้น
                   </div>
                 </div>
-                <input type="checkbox" id="chk-settings-notif-enable" onchange="handleMasterNotifSwitch(this.checked)" class="w-5 h-5 mt-0.5 accent-[#0F766E] rounded cursor-pointer shrink-0" />
+                <span class="ui-switch mt-0.5">
+                  <input type="checkbox" id="chk-settings-notif-enable" onchange="handleMasterNotifSwitch(this.checked)" />
+                  <span class="ui-switch-slider"></span>
+                </span>
               </label>
 
-              <label class="flex items-center justify-between p-3 rounded-xl border border-cardBorder bg-pageBg/50 cursor-pointer select-none">
+              <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-cardBorder bg-pageBg/50 cursor-pointer select-none">
                 <div>
                   <div class="text-xs sm:text-sm font-bold text-[#14213D]">เสียงกระดิ่งแจ้งเตือน (Web Audio Chime)</div>
                   <div class="text-[11px] text-muted">เล่นเสียงเตือนนุ่มๆ เมื่อมีหน้าต่างแจ้งเตือนเด้งขึ้น</div>
                 </div>
-                <input type="checkbox" id="chk-settings-notif-sound" onchange="saveSettingsNotifSound(this.checked)" class="w-5 h-5 accent-[#0F766E] rounded cursor-pointer" />
+                <span class="ui-switch">
+                  <input type="checkbox" id="chk-settings-notif-sound" onchange="saveSettingsNotifSound(this.checked)" />
+                  <span class="ui-switch-slider"></span>
+                </span>
               </label>
 
               <div class="grid grid-cols-2 gap-2.5">
@@ -1256,13 +1367,13 @@
             </div>
 
             <!-- PWA Install & Calendar Export Card (Moved from Header) -->
-            <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-xs space-y-3">
+            <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-sm space-y-3">
               <h3 class="text-base font-bold text-[#14213D]">📲 ติดตั้งแอปลงมือถือ & ปฏิทิน</h3>
               <p class="text-xs text-muted leading-relaxed">
                 ติดตั้ง Homework List ลงหน้าจอโฮมของ iPhone / Android เพื่อใช้งานเต็มหน้าจอ หรือส่งออกตารางเรียนลง Google Calendar
               </p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button type="button" onclick="openInstallModal()" class="py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+                <button type="button" onclick="openInstallModal()" class="py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
                   📲 วิธีติดตั้งแอปลงมือถือ
                 </button>
                 <button type="button" onclick="downloadFullCalendarICS()" class="theme-btn-primary py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold border border-black/10 active:scale-95">
@@ -1272,7 +1383,7 @@
             </div>
 
             <!-- Report Issue to Admin Card -->
-            <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-xs space-y-3">
+            <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-sm space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-base font-bold text-[#14213D]">💬 พบปัญหาการใช้งาน / แจ้ง Admin</h3>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 shrink-0">คัดลอกข้อมูลอัตโนมัติ</span>
@@ -1327,7 +1438,7 @@
   <!-- ========================================================= -->
   <!-- FLOATING 5-SECOND UNDO BAR                                -->
   <!-- ========================================================= -->
-  <div id="undo-snackbar" class="hidden fixed inset-x-0 z-40 px-4 flex justify-center pointer-events-none" style="bottom: calc(5.25rem + env(safe-area-inset-bottom));">
+  <div id="undo-snackbar" class="hidden fixed inset-x-0 z-40 px-4 flex justify-center pointer-events-none bottom-[calc(9.25rem+env(safe-area-inset-bottom))] md:bottom-6">
     <div class="pointer-events-auto max-w-md w-full bg-[#14213D] dark:bg-slate-800 text-white rounded-2xl shadow-2xl border border-slate-600 overflow-hidden">
       <div class="px-4 py-3 flex items-center justify-between gap-3">
         <span id="undo-message" class="text-xs sm:text-sm font-semibold truncate">ดำเนินการเรียบร้อย</span>
@@ -1344,7 +1455,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: Cloud Connection Error with Retry Button           -->
   <!-- ========================================================= -->
-  <div id="cloud-error-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="cloud-error-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeCloudErrorModal()">
     <div class="bg-white rounded-2xl border-2 border-[#8B1230]/40 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-[#FBE4E8] text-[#8B1230] flex items-center justify-center text-xl shrink-0">⚠️</div>
@@ -1362,7 +1473,7 @@
         <button type="button" onclick="closeCloudErrorModal(); openReportAdminModal();" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-blue-300 bg-blue-50 text-blue-800 text-xs sm:text-sm font-bold">
           💬 แจ้ง Admin
         </button>
-        <button type="button" onclick="retryCloudConnection()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+        <button type="button" onclick="retryCloudConnection()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
           🔄 ลองใหม่
         </button>
       </div>
@@ -1372,7 +1483,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: Online Users & Device Breakdown                    -->
   <!-- ========================================================= -->
-  <div id="online-users-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeOnlineUsersModal()">
+  <div id="online-users-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeOnlineUsersModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-sm w-full p-5 sm:p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <div class="flex items-center gap-2">
@@ -1431,7 +1542,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 1: Install PWA on iOS & Android Instructions        -->
   <!-- ========================================================= -->
-  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="install-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeInstallModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <h3 class="text-lg font-bold text-[#14213D]">📲 ติดตั้ง Homework List ลงมือถือ / แท็บเล็ต</h3>
@@ -1467,7 +1578,7 @@
   </div>
 
   <!-- Custom Confirmation Dialog Modal -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="confirm-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeConfirmModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-sm w-full p-5 shadow-xl space-y-4">
       <h3 id="confirm-modal-title" class="text-base font-bold text-[#14213D]">ยืนยันการทำรายการ</h3>
       <p id="confirm-modal-desc" class="text-xs sm:text-sm text-muted leading-relaxed">ต้องการดำเนินการต่อหรือไม่?</p>
@@ -1479,7 +1590,7 @@
   </div>
 
   <!-- Homework Preset Import Modal (HW + 5 digits) -->
-  <div id="hw-import-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="hw-import-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeHwImportModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-md w-full p-5 shadow-xl space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-cardBorder pb-2.5">
         <h3 id="hw-import-modal-title" class="text-base font-bold text-[#14213D]">นำเข้าการบ้านจากรหัสแชร์</h3>
@@ -1506,7 +1617,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 3: Automatic Urgent & Midnight Rollover Alert Modal  -->
   <!-- ========================================================= -->
-  <div id="urgent-alert-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="urgent-alert-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeUrgentAlertModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
       <div id="urgent-alert-banner" class="bg-[#8B1230] text-white px-5 py-4 flex items-start justify-between gap-3">
         <div>
@@ -1527,7 +1638,7 @@
         <button onclick="openNotifSettingsModal(); closeUrgentAlertModal();" class="text-xs font-bold text-muted hover:text-[#14213D] underline">
           ⚙️ ตั้งค่าการแจ้งเตือน
         </button>
-        <button onclick="closeUrgentAlertModal()" class="theme-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-xs border border-black/10 active:scale-95">
+        <button onclick="closeUrgentAlertModal()" class="theme-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm border border-black/10 active:scale-95">
           รับทราบ / ปิดหน้าต่าง
         </button>
       </div>
@@ -1537,7 +1648,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 4: Notification Settings & Preview Controls         -->
   <!-- ========================================================= -->
-  <div id="notif-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="notif-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeNotifSettingsModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <h3 class="text-lg font-bold text-[#14213D]">🔔 ตั้งค่าและการทดสอบแจ้งเตือน</h3>
@@ -1560,22 +1671,28 @@
             <div class="text-xs sm:text-sm font-bold text-[#14213D]">เปิดการแจ้งเตือนสรุปงานด่วน</div>
             <div class="text-xs font-bold text-[#92400E] dark:text-amber-300">แจ้งเตือนเฉพาะตอนเปิดหน้าเว็บนี้ค้างไว้เท่านั้น</div>
           </div>
-          <input type="checkbox" id="chk-notif-auto" onchange="saveNotifPrefs()" class="w-5 h-5 mt-0.5 accent-[#0F766E] rounded cursor-pointer shrink-0" />
+          <span class="ui-switch mt-0.5">
+            <input type="checkbox" id="chk-notif-auto" onchange="saveNotifPrefs()" />
+            <span class="ui-switch-slider"></span>
+          </span>
         </label>
 
-        <label class="flex items-center justify-between p-3 rounded-xl border border-cardBorder bg-white cursor-pointer">
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-cardBorder bg-white cursor-pointer">
           <div>
             <div class="text-xs sm:text-sm font-bold text-[#14213D]">เสียงกระดิ่งแจ้งเตือน (Web Audio Chime)</div>
             <div class="text-[11px] text-muted">เล่นเสียงเตือนนุ่มๆ เมื่อมีหน้าต่างแจ้งเตือนเด้งขึ้น</div>
           </div>
-          <input type="checkbox" id="chk-notif-sound" onchange="saveNotifPrefs()" class="w-5 h-5 accent-[#0F766E] rounded cursor-pointer" />
+          <span class="ui-switch">
+            <input type="checkbox" id="chk-notif-sound" onchange="saveNotifPrefs()" />
+            <span class="ui-switch-slider"></span>
+          </span>
         </label>
       </div>
 
       <div class="rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 p-3.5 space-y-2">
         <div class="text-xs font-bold text-[#92400E] dark:text-amber-300">🧪 ทดสอบระบบแจ้งเตือนทันที</div>
         <div class="grid grid-cols-1 gap-2">
-          <button onclick="closeNotifSettingsModal(); triggerUrgentAlert(false, true);" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-300 text-[#14213D] text-xs font-bold transition text-left flex items-center justify-between">
+          <button onclick="closeNotifSettingsModal(); triggerUrgentAlert(false, true);" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-amber-100/70 dark:hover:bg-slate-700 border border-amber-300 dark:border-amber-700/60 text-[#14213D] text-xs font-bold transition text-left flex items-center justify-between">
             <span>1. ทดสอบแจ้งเตือนเข้ามือถือ + หน้าต่างสรุปงาน</span>
             <span>▶</span>
           </button>
@@ -1591,7 +1708,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: Report Issue to Admin (Auto Clipboard Copy)        -->
   <!-- ========================================================= -->
-  <div id="report-admin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeReportAdminModal()">
+  <div id="report-admin-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeReportAdminModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <h3 class="text-base sm:text-lg font-bold text-[#14213D]">🛠️ แจ้งปัญหาให้ Admin</h3>
@@ -1611,7 +1728,7 @@
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2 pt-1">
-        <a id="btn-open-admin-chat" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold text-center shadow-xs transition active:scale-95">
+        <a id="btn-open-admin-chat" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold text-center shadow-sm transition active:scale-95">
           💬 เปิดแชตติดต่อ Admin
         </a>
         <button type="button" onclick="closeReportAdminModal()" class="px-4 py-2.5 rounded-xl border border-cardBorder bg-pageBg text-[#14213D] text-xs sm:text-sm font-bold">
@@ -1624,7 +1741,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: Grade Scale Editor (⚖️ เกณฑ์ตัดเกรด)              -->
   <!-- ========================================================= -->
-  <div id="grade-scale-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeGradeScaleModal()">
+  <div id="grade-scale-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeGradeScaleModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <div>
@@ -1683,7 +1800,7 @@
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-cardBorder">
         <button type="button" onclick="closeGradeScaleModal()" class="px-4 py-2.5 rounded-xl border border-cardBorder bg-pageBg text-[#14213D] text-xs sm:text-sm font-bold">ยกเลิก</button>
-        <button type="button" onclick="saveGradeScaleFromModal()" class="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+        <button type="button" onclick="saveGradeScaleFromModal()" class="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
           บันทึกเกณฑ์ตัดเกรด
         </button>
       </div>
@@ -1693,7 +1810,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: Add Custom Subject to Grade Calculator             -->
   <!-- ========================================================= -->
-  <div id="custom-grade-subj-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeAddCustomGradeSubjectModal()">
+  <div id="custom-grade-subj-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeAddCustomGradeSubjectModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-sm w-full p-5 sm:p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <h3 class="text-base sm:text-lg font-bold text-[#14213D]">➕ เพิ่มวิชาคำนวณเกรดเอง</h3>
@@ -1715,7 +1832,7 @@
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-cardBorder">
           <button type="button" onclick="closeAddCustomGradeSubjectModal()" class="px-4 py-2 rounded-xl border border-cardBorder bg-pageBg text-[#14213D] text-xs sm:text-sm font-bold">ยกเลิก</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs">เพิ่มรายวิชา</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm">เพิ่มรายวิชา</button>
         </div>
       </form>
     </div>
@@ -1724,7 +1841,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: AI Homework Scanner from Image (Gemini Vision)     -->
   <!-- ========================================================= -->
-  <div id="ai-hw-scanner-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeAiHomeworkScannerModal()">
+  <div id="ai-hw-scanner-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeAiHomeworkScannerModal()">
     <div class="bg-white rounded-2xl border border-cardBorder max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3 shrink-0">
         <div class="flex items-center gap-2">
@@ -1745,19 +1862,19 @@
             <div class="text-3xl">📷</div>
             <div class="text-xs sm:text-sm font-bold text-[#14213D]">เลือกรูปภาพการบ้าน หรือกด <kbd class="px-1.5 py-0.5 rounded bg-white border border-cardBorder font-mono text-xs">Ctrl+V</kbd> เพื่อวางรูป</div>
             <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <button type="button" onclick="document.getElementById('inp-ai-hw-image').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+              <button type="button" onclick="document.getElementById('inp-ai-hw-image').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
                 🖼️ เลือกรูปจากเครื่อง / ถ่ายรูป
               </button>
             </div>
           </div>
 
           <div id="ai-scan-preview-box" class="hidden space-y-2.5">
-            <img id="ai-scan-img-preview" src="" alt="ตัวอย่างรูปการบ้าน" class="max-h-52 mx-auto rounded-xl border border-cardBorder object-contain shadow-xs bg-white" />
+            <img id="ai-scan-img-preview" src="" alt="ตัวอย่างรูปการบ้าน" class="max-h-52 mx-auto rounded-xl border border-cardBorder object-contain shadow-sm bg-white" />
             <div class="flex flex-wrap items-center justify-center gap-2">
               <button type="button" onclick="document.getElementById('inp-ai-hw-image').click()" class="px-3 py-1.5 rounded-lg border border-cardBorder bg-white text-[#14213D] text-xs font-bold hover:bg-pageBg">
                 เปลี่ยนรูปใหม่
               </button>
-              <button type="button" id="btn-run-ai-scan" onclick="runGeminiHomeworkScan()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition active:scale-95">
+              <button type="button" id="btn-run-ai-scan" onclick="runGeminiHomeworkScan()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
                 ✨ ให้ AI วิเคราะห์การบ้าน
               </button>
             </div>
@@ -1786,7 +1903,7 @@
         <button type="button" onclick="closeAiHomeworkScannerModal()" class="px-4 py-2 rounded-xl border border-cardBorder bg-pageBg text-[#14213D] text-xs sm:text-sm font-bold">
           ปิด
         </button>
-        <button type="button" id="btn-confirm-ai-tasks" onclick="confirmAddAiScannedTasks()" class="hidden px-5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-95">
+        <button type="button" id="btn-confirm-ai-tasks" onclick="confirmAddAiScannedTasks()" class="hidden px-5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
           ✓ เพิ่มรายการทั้งหมดลงลิสต์
         </button>
       </div>
@@ -2004,6 +2121,15 @@
       showToast(isDark ? '🌙 เปิดโหมดมืดเรียบร้อยแล้ว' : '☀️ สลับกลับเป็นโหมดสว่างแล้ว');
     }
 
+    function toggleEnglishSubjectOnly(enabled) {
+      if (!currentUser) currentUser = getDefaultProfile();
+      currentUser.englishSubjectOnly = Boolean(enabled);
+      persistCurrentUser();
+      syncSubjectDropdown();
+      renderAll();
+      showToast(enabled ? 'แสดงเฉพาะชื่อวิชาภาษาอังกฤษแล้ว' : 'แสดงชื่อวิชาเต็มรูปแบบแล้ว');
+    }
+
     function applyAppTheme(themeId) {
       const found = APP_THEMES.find(t => t.id === themeId) || APP_THEMES[0];
       document.documentElement.style.setProperty('--theme-primary', found.primary);
@@ -2028,8 +2154,8 @@
       container.innerHTML = APP_THEMES.map(t => {
         const selected = t.id === activeId;
         return `
-          <button type="button" onclick="selectAppTheme('${t.id}')" class="p-2.5 rounded-xl border ${selected ? 'border-2 border-[#14213D] dark:border-white shadow-xs' : 'border-cardBorder bg-white hover:bg-pageBg'} flex flex-col items-center gap-1.5 transition active:scale-95" style="${selected ? (document.documentElement.classList.contains('dark') ? `background: color-mix(in srgb, ${t.primary} 26%, #1E293B);` : `background:${t.soft};`) : ''}">
-            <span class="w-7 h-7 rounded-full border border-black/15 shadow-2xs" style="background:${t.primary};"></span>
+          <button type="button" onclick="selectAppTheme('${t.id}')" class="p-2.5 rounded-xl border ${selected ? 'border-2 border-[#14213D] dark:border-white shadow-sm' : 'border-cardBorder bg-white hover:bg-pageBg'} flex flex-col items-center gap-1.5 transition active:scale-95" style="${selected ? (document.documentElement.classList.contains('dark') ? `background: color-mix(in srgb, ${t.primary} 26%, #1E293B);` : `background:${t.soft};`) : ''}">
+            <span class="w-7 h-7 rounded-full border border-black/15 shadow-sm" style="background:${t.primary};"></span>
             <span class="text-[11px] font-bold text-[#14213D] leading-tight text-center">${t.name}</span>
           </button>
         `;
@@ -2049,6 +2175,7 @@
       return {
         themeId: 'pastel-blue',
         darkMode: false,
+        englishSubjectOnly: false,
         morningTime: '08:00',
         nightTime: '21:00'
       };
@@ -2095,6 +2222,8 @@
       currentUser.themeId = validTheme;
       document.getElementById('prof-time-morning').value = currentUser.morningTime || '08:00';
       document.getElementById('prof-time-night').value = currentUser.nightTime || '21:00';
+      const engChk = document.getElementById('chk-english-subject-only');
+      if (engChk) engChk.checked = Boolean(currentUser.englishSubjectOnly);
       applyDarkMode(Boolean(currentUser.darkMode));
       applyAppTheme(validTheme);
     }
@@ -2230,8 +2359,8 @@
 
       const effectiveDue = item.due || toYMD(getTodayDate());
       const title = `[${course.code}] ${item.subject} — ${catObj.label}`;
-      const ymdClean = effectiveDue.replace(/-/g, '');
-      const dueDateObj = parseYMD(effectiveDue);
+      const dueDateObj = parseYMD(effectiveDue) || getTodayDate();
+      const ymdClean = toYMD(dueDateObj).replace(/-/g, '');
       const nextDayObj = new Date(dueDateObj);
       nextDayObj.setDate(dueDateObj.getDate() + 1);
       const nextYmdClean = toYMD(nextDayObj).replace(/-/g, '');
@@ -2256,6 +2385,17 @@
 
       const url = 'https://calendar.google.com/calendar/render?' + params.toString();
       window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function downloadBlobFile(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
     function escapeICS(str) {
@@ -2292,8 +2432,8 @@
         const firstDate = new Date(today);
         firstDate.setDate(today.getDate() + diff);
         const ymd = toYMD(firstDate).replace(/-/g, '');
-        const startHH = String(range.startH).padStart(2, '0') + '0000';
-        const endHH = String(range.endH).padStart(2, '0') + '0000';
+        const startHH = range.startHHMM || (String(range.startH).padStart(2, '0') + '0000');
+        const endHH = range.endHHMM || (String(range.endH).padStart(2, '0') + '0000');
 
         lines.push('BEGIN:VEVENT');
         lines.push(`UID:course-${c.id}-${idx}@homeworklist`);
@@ -2335,12 +2475,7 @@
       lines.push('END:VCALENDAR');
 
       const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Homework-List-Calendar.ics';
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlobFile(blob, 'Homework-List-Calendar.ics');
       showToast('ดาวน์โหลดไฟล์ปฏิทิน (.ics) เรียบร้อยแล้ว');
     }
 
@@ -2386,8 +2521,10 @@
     }
 
     function parseYMD(ymdStr) {
-      const [y, m, d] = ymdStr.split('-').map(Number);
-      return new Date(y, m - 1, d);
+      if (typeof ymdStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ymdStr.trim())) return null;
+      const [y, m, d] = ymdStr.trim().split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return Number.isNaN(dt.getTime()) ? null : dt;
     }
 
     function toYMD(dateObj) {
@@ -2398,6 +2535,7 @@
     }
 
     function toDMY(dateObj) {
+      if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return '-';
       const d = String(dateObj.getDate()).padStart(2, '0');
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
       const y = dateObj.getFullYear();
@@ -2406,14 +2544,16 @@
 
     function calcDaysDiff(dueYMD) {
       if (!dueYMD) return null;
-      const today = getTodayDate();
       const due = parseYMD(dueYMD);
+      if (!due) return null;
+      const today = getTodayDate();
       return Math.round((due - today) / (1000 * 60 * 60 * 24));
     }
 
     function formatThaiShort(ymdStr) {
       if (!ymdStr) return 'ยังไม่มีกำหนดส่ง';
       const d = parseYMD(ymdStr);
+      if (!d) return 'ไม่ระบุวันที่';
       return `${THAI_DOW[d.getDay()]} ${d.getDate()} ${THAI_MON[d.getMonth()]}`;
     }
 
@@ -2422,6 +2562,9 @@
     }
 
     function formatEnglishSubjectName(fullName) {
+      if (!currentUser || !currentUser.englishSubjectOnly) {
+        return String(fullName || '');
+      }
       const stripped = String(fullName || '')
         .replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)/g, '')
         .replace(/[\u0E00-\u0E7F]+/g, '')
@@ -2434,7 +2577,7 @@
     function closeAllTaskActionMenus() {
       document.querySelectorAll('.task-menu-dropdown').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.task-menu-trigger').forEach(btn => {
-        btn.classList.remove('theme-pill-active', 'border-black/20', 'shadow-xs');
+        btn.classList.remove('theme-pill-active', 'border-black/20', 'shadow-sm');
         btn.classList.add('bg-pageBg', 'border-cardBorder', 'text-[#14213D]');
         btn.setAttribute('aria-expanded', 'false');
       });
@@ -2448,7 +2591,7 @@
       if (isHidden) {
         dropdown.classList.remove('hidden');
         button.classList.remove('bg-pageBg', 'border-cardBorder', 'text-[#14213D]');
-        button.classList.add('theme-pill-active', 'border-black/20', 'shadow-xs');
+        button.classList.add('theme-pill-active', 'border-black/20', 'shadow-sm');
         button.setAttribute('aria-expanded', 'true');
       }
     }
@@ -2653,6 +2796,11 @@
         }
       });
 
+      const summaryCards = document.getElementById('header-summary-cards');
+      if (summaryCards) {
+        summaryCards.classList.toggle('hidden', tabName !== 'list');
+      }
+
       const fab = document.getElementById('mobile-fab-add');
       if (tabName === 'list') {
         fab.classList.remove('hidden');
@@ -2703,7 +2851,7 @@
       const allCount = activeItems.length;
       const isAllActive = selectedSubjectFilter === 'ALL';
       let html = `
-        <button type="button" onclick="setSubjectFilter('ALL')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${isAllActive ? 'theme-pill-active border-black/15 shadow-2xs' : 'bg-pageBg border-cardBorder text-[#14213D] hover:bg-slate-200/70'}">
+        <button type="button" data-subj="ALL" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${isAllActive ? 'theme-pill-active border-black/15 shadow-sm' : 'bg-pageBg border-cardBorder text-[#14213D] hover:bg-slate-200/70'}">
           <span>ทั้งหมด</span>
           <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-white/80 text-[#14213D]">${allCount}</span>
         </button>
@@ -2738,7 +2886,7 @@
         const shortName = formatEnglishSubjectName(item.name);
         if (item.isCourse) {
           html += `
-            <button type="button" data-subj="${escapeHTML(item.name)}" onclick="setSubjectFilter(this.dataset.subj)" class="max-w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${active ? 'ring-2 ring-[#14213D] dark:ring-white shadow-2xs' : 'opacity-90 hover:opacity-100'}" style="background:${sanitizeHexColor(item.bg, '#D5F0EC')}; color:${sanitizeHexColor(item.fg, '#0B4F48')}; border-color:${sanitizeHexColor(item.dot, '#0F766E')}40;">
+            <button type="button" data-subj="${escapeHTML(item.name)}" class="max-w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${active ? 'ring-2 ring-[#14213D] dark:ring-white shadow-sm' : 'opacity-90 hover:opacity-100'}" style="background:${sanitizeHexColor(item.bg, '#D5F0EC')}; color:${sanitizeHexColor(item.fg, '#0B4F48')}; border-color:${sanitizeHexColor(item.dot, '#0F766E')}40;">
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${sanitizeHexColor(item.dot, '#0F766E')};"></span>
               <span class="break-words leading-snug">${escapeHTML(shortName)}</span>
               <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] bg-white/85 text-[#14213D]">${item.count}</span>
@@ -2746,7 +2894,7 @@
           `;
         } else {
           html += `
-            <button type="button" data-subj="${escapeHTML(item.name)}" onclick="setSubjectFilter(this.dataset.subj)" class="max-w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${active ? 'theme-pill-active border-black/15' : 'bg-pageBg border-cardBorder text-[#14213D]'}">
+            <button type="button" data-subj="${escapeHTML(item.name)}" class="max-w-full inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${active ? 'theme-pill-active border-black/15' : 'bg-pageBg border-cardBorder text-[#14213D]'}">
               <span class="break-words leading-snug">${escapeHTML(shortName)}</span>
               <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[11px] bg-white/85 text-[#14213D]">${item.count}</span>
             </button>
@@ -2779,7 +2927,7 @@
       container.innerHTML = TASK_CATEGORIES.map(cat => {
         const isSelected = selectedTaskCategory === cat.id;
         return `
-          <button type="button" onclick="selectTaskCategory('${cat.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${isSelected ? `${cat.badgeClass} ring-2 ring-[#14213D]/40 dark:ring-white/60 shadow-2xs` : 'bg-pageBg border-cardBorder text-muted hover:text-[#14213D]'}">
+          <button type="button" onclick="selectTaskCategory('${cat.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95 ${isSelected ? `${cat.badgeClass} ring-2 ring-[#14213D]/40 dark:ring-white/60 shadow-sm` : 'bg-pageBg border-cardBorder text-muted hover:text-[#14213D]'}">
             <span>${cat.icon}</span>
             <span>${cat.label}</span>
           </button>
@@ -2906,9 +3054,9 @@
       const matchingSlots = courses.filter(x => x.name === subjName);
       const c = matchingSlots[0];
       if (c) {
-        selEl.style.backgroundColor = c.bg;
-        selEl.style.color = c.fg;
-        selEl.style.borderColor = c.dot;
+        selEl.style.backgroundColor = sanitizeHexColor(c.bg, '#E3E6EC');
+        selEl.style.color = sanitizeHexColor(c.fg, '#2B3240');
+        selEl.style.borderColor = sanitizeHexColor(c.dot, '#E1E4EC');
         const scheduleSummary = matchingSlots.map(s => `${THAI_DOW[s.dow]} ${s.time}`).join(', ');
         const detailParts = [scheduleSummary, c.room, c.info].filter(Boolean).join(' | ');
         hintBox.innerHTML = `
@@ -3079,7 +3227,7 @@
       const prevHistory = [...historyItems];
 
       historyItems.unshift({
-        id: 'hist-' + Date.now(),
+        id: 'hist-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         doneDate: toYMD(getTodayDate()),
         due: item.due,
         subject: item.subject,
@@ -3117,7 +3265,7 @@
       const h = historyItems.find(x => x.id === id);
       if (!h) return;
       activeItems.push({
-        id: 'hw-' + Date.now(),
+        id: 'hw-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         due: h.due,
         subject: h.subject,
         task: h.task,
@@ -3191,10 +3339,22 @@
         const idx = courses.findIndex(c => c.id === editingCourseId);
         if (idx !== -1) {
           const oldName = courses[idx].name;
+          const oldCode = courses[idx].code;
           courses[idx] = { ...courses[idx], code, name, dow, time, room, info, bg: theme.bg, fg: theme.fg, dot: theme.dot };
           if (oldName !== name) {
             activeItems.forEach(t => { if (t.subject === oldName) t.subject = name; });
             historyItems.forEach(h => { if (h.subject === oldName) h.subject = name; });
+            if (selectedSubjectFilter === oldName) selectedSubjectFilter = name;
+          }
+          if (oldName !== name || oldCode !== code) {
+            const oldKey = `${oldCode}::${oldName}`;
+            gradePlans.forEach(p => {
+              if (!p.isCustom && (p.sourceKey === oldKey || (p.name === oldName && p.code === oldCode))) {
+                p.name = name;
+                p.code = code;
+                p.sourceKey = `${code}::${name}`;
+              }
+            });
           }
         }
         showToast(overlapCourse
@@ -3316,9 +3476,8 @@
           name = parts[1] || 'ไม่ระบุชื่อวิชา';
           dow = parts[2] ? detectThaiDow(parts[2]) : 1;
           time = (parts[3] || '').replace(/\./g, ':').replace(/\s*[-–—]\s*/g, '–');
-          const extra = parts.slice(4).join(' | ').trim();
-          room = extra || 'ห้อง N/A';
-          info = (extra && extra !== 'ห้อง N/A') ? extra : '';
+          room = parts[4] || 'ห้อง N/A';
+          info = parts.slice(5).join(' | ').trim();
         } else {
           const codeMatch = line.match(/\b(\d{7,8})\b/);
           if (!codeMatch) continue;
@@ -3382,6 +3541,12 @@
 
     function generateRandomDigits(len) {
       let digits = '';
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(len);
+        window.crypto.getRandomValues(arr);
+        for (let i = 0; i < len; i++) digits += (arr[i] % 10);
+        return digits;
+      }
       for (let i = 0; i < len; i++) {
         digits += Math.floor(Math.random() * 10);
       }
@@ -3826,18 +3991,33 @@
       if (!timeStr) return null;
       const m = timeStr.match(/(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/);
       if (!m) return null;
-      const startH = parseInt(m[1], 10);
-      const endH = parseInt(m[3], 10) + (parseInt(m[4], 10) > 0 ? 1 : 0);
-      if (isNaN(startH) || isNaN(endH) || endH <= startH) return null;
-      return { startH, endH };
+      const sh = parseInt(m[1], 10);
+      const sm = parseInt(m[2], 10);
+      const eh = parseInt(m[3], 10);
+      const em = parseInt(m[4], 10);
+      const startMin = sh * 60 + sm;
+      const endMin = eh * 60 + em;
+      if (isNaN(startMin) || isNaN(endMin) || endMin <= startMin) return null;
+      return {
+        startH: sh,
+        endH: eh + (em > 0 ? 1 : 0),
+        startMin,
+        endMin,
+        startHHMM: String(sh).padStart(2, '0') + String(sm).padStart(2, '0') + '00',
+        endHHMM: String(eh).padStart(2, '0') + String(em).padStart(2, '0') + '00'
+      };
     }
 
     function renderWeeklyGridTimetable(todayDow) {
       const container = document.getElementById('weekly-timetable-grid');
       if (!container) return;
 
-      const START_HOUR = 8;
-      const END_HOUR = 21;
+      const parsedRanges = courses.map(c => parseHourRange(c.time)).filter(Boolean);
+      const minCourseH = parsedRanges.length > 0 ? Math.min(...parsedRanges.map(r => r.startH)) : 8;
+      const maxCourseH = parsedRanges.length > 0 ? Math.max(...parsedRanges.map(r => r.endH)) : 21;
+      const START_HOUR = Math.min(8, Math.max(0, minCourseH));
+      const END_HOUR = Math.max(21, Math.min(24, maxCourseH));
+
       const hours = [];
       for (let h = START_HOUR; h < END_HOUR; h++) hours.push(h);
 
@@ -3863,9 +4043,9 @@
       for (const dObj of daysOrder) {
         const dayCourses = courses
           .filter(c => Number(c.dow) === dObj.dow)
-          .map(c => ({ ...c, range: parseHourRange(c.time) }))
+          .map((c, idx) => ({ ...c, _gridIdx: idx, range: parseHourRange(c.time) }))
           .filter(c => c.range !== null)
-          .sort((a, b) => a.range.startH - b.range.startH);
+          .sort((a, b) => a.range.startMin - b.range.startMin);
 
         const isToday = (todayDow === dObj.dow);
         const rowBg = dObj.isWeekend ? 'bg-[#FFF5F7] tt-row-weekend' : 'bg-white tt-row-weekday';
@@ -3875,13 +4055,31 @@
         html += `<tr class="${rowBg}">`;
         html += `<td class="timetable-sticky-col ${dayCellBg} ${todayRing} font-bold text-xs sm:text-sm text-center py-6 px-2 select-none">${dObj.name}</td>`;
 
+        const placedSet = new Set();
         let h = START_HOUR;
         while (h < END_HOUR) {
-          const blocks = dayCourses.filter(c => Math.max(START_HOUR, c.range.startH) === h);
-          if (blocks.length > 0) {
-            const maxEnd = Math.min(END_HOUR, Math.max(...blocks.map(b => b.range.endH)));
+          const startingHere = dayCourses.filter(c => !placedSet.has(c._gridIdx) && Math.max(START_HOUR, c.range.startH) <= h);
+          if (startingHere.length > 0) {
+            let maxEnd = Math.min(END_HOUR, Math.max(...startingHere.map(b => b.range.endH)));
+            let slotBlocks = [...startingHere];
+            startingHere.forEach(b => placedSet.add(b._gridIdx));
+
+            // Include any overlapping courses that start inside [h, maxEnd)
+            let added = true;
+            while (added) {
+              added = false;
+              for (const c of dayCourses) {
+                if (!placedSet.has(c._gridIdx) && c.range.startH < maxEnd) {
+                  placedSet.add(c._gridIdx);
+                  slotBlocks.push(c);
+                  if (c.range.endH > maxEnd) maxEnd = Math.min(END_HOUR, c.range.endH);
+                  added = true;
+                }
+              }
+            }
+
             const span = Math.max(1, maxEnd - h);
-            const cardsHTML = blocks.map(block => {
+            const cardsHTML = slotBlocks.map(block => {
               const roomLabel = block.room || 'ห้อง N/A';
               const engCourseName = formatEnglishSubjectName(block.name || '');
               return `
@@ -3942,15 +4140,15 @@
         ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E] border border-amber-300">📦 รอส่ง</span>`
         : '';
       const readyBtnHTML = isReady
-        ? `<button onclick="toggleReadyToSubmit('${safeId}')" title="ทำเสร็จแล้ว แต่ยังไม่ได้ส่งงาน" class="px-3 py-2 rounded-xl border border-amber-500 bg-[#FEF3C7] hover:bg-amber-200 text-[#92400E] text-xs font-bold shadow-2xs transition active:scale-95">
+        ? `<button type="button" data-action="ready" data-id="${safeId}" title="ทำเสร็จแล้ว แต่ยังไม่ได้ส่งงาน" class="px-3 py-2 rounded-xl border border-amber-500 bg-[#FEF3C7] dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-900/70 text-[#92400E] dark:text-amber-200 text-xs font-bold shadow-sm transition active:scale-95">
             ✓ รอส่ง
           </button>`
-        : `<button onclick="toggleReadyToSubmit('${safeId}')" title="กดเมื่อทำเสร็จแล้ว แต่ยังไม่ได้ส่งงาน" class="px-3 py-2 rounded-xl border border-amber-300 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] text-xs font-bold transition active:scale-95">
+        : `<button type="button" data-action="ready" data-id="${safeId}" title="กดเมื่อทำเสร็จแล้ว แต่ยังไม่ได้ส่งงาน" class="px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-[#FFFBEB] dark:bg-amber-950/40 hover:bg-[#FEF3C7] dark:hover:bg-amber-900/50 text-[#92400E] dark:text-amber-300 text-xs font-bold transition active:scale-95">
             📦 รอส่ง
           </button>`;
 
       return `
-        <div class="bg-white rounded-[14px] border ${borderStyle} p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center gap-3.5 transition hover:shadow-sm">
+        <div class="bg-white rounded-[14px] border ${borderStyle} p-3.5 sm:p-4 shadow-sm flex flex-col lg:flex-row lg:items-center gap-3.5 transition hover:shadow-md">
           <div class="flex items-start gap-3.5 flex-1 min-w-0">
             <div class="w-24 sm:w-32 shrink-0 rounded-xl py-2.5 px-2 text-center flex flex-col justify-center" style="background:${tileBg}; color:${tileFg};">
               <div class="${tileTitleClass}">${getTileLabel(days)}</div>
@@ -3974,7 +4172,7 @@
 
           <div class="flex flex-wrap items-center justify-end gap-1.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
             ${readyBtnHTML}
-            <button onclick="completeItem('${safeId}')" title="ส่งงานเรียบร้อยแล้ว" class="px-3.5 py-2 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white text-xs font-bold transition active:scale-95">
+            <button type="button" data-action="complete" data-id="${safeId}" title="ส่งงานเรียบร้อยแล้ว" class="px-3.5 py-2 rounded-xl border border-teal-300 dark:border-teal-700/60 bg-teal-50 dark:bg-teal-950/40 hover:bg-teal-600 text-teal-800 dark:text-teal-300 hover:text-white text-xs font-bold transition active:scale-95">
               ✓ เสร็จแล้ว
             </button>
             <div class="relative inline-block text-left task-action-menu-wrapper">
@@ -3993,7 +4191,8 @@
               <div class="task-menu-dropdown hidden absolute right-0 mt-1.5 w-36 origin-top-right rounded-xl bg-white border-2 z-30 overflow-hidden py-1">
                 <button
                   type="button"
-                  onclick="closeAllTaskActionMenus(); openGoogleCalendarForTask('${safeId}')"
+                  data-action="calendar"
+                  data-id="${safeId}"
                   class="task-menu-item w-full text-left px-3.5 py-2 text-xs font-bold text-[#14213D] flex items-center gap-2 transition"
                 >
                   <span>📅</span>
@@ -4001,7 +4200,8 @@
                 </button>
                 <button
                   type="button"
-                  onclick="closeAllTaskActionMenus(); startEdit('${safeId}')"
+                  data-action="edit"
+                  data-id="${safeId}"
                   class="task-menu-item w-full text-left px-3.5 py-2 text-xs font-bold text-[#14213D] flex items-center gap-2 transition"
                 >
                   <span>✎</span>
@@ -4010,7 +4210,8 @@
                 <div class="border-t border-slate-100 my-1"></div>
                 <button
                   type="button"
-                  onclick="closeAllTaskActionMenus(); deleteActiveItem('${safeId}')"
+                  data-action="delete"
+                  data-id="${safeId}"
                   class="w-full text-left px-3.5 py-2 text-xs font-bold text-[#8B1230] dark:text-rose-400 hover:bg-[#FBE4E8] dark:hover:bg-rose-950/50 flex items-center gap-2 transition"
                 >
                   <span>🗑️</span>
@@ -4140,7 +4341,7 @@
       } else {
         manageListEl.innerHTML = courses.map(c => `
           <div class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-pageBg/50">
-            <div class="space-y-1 min-w-0">
+            <div class="space-y-1.5 min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold" style="background:${sanitizeHexColor(c.bg, '#E3E6EC')}; color:${sanitizeHexColor(c.fg, '#2B3240')};">
                   <span class="w-2 h-2 rounded-full" style="background:${sanitizeHexColor(c.dot, '#475569')};"></span>
@@ -4149,14 +4350,24 @@
                 <span class="font-bold text-sm text-[#14213D]">${escapeHTML(c.name)}</span>
               </div>
               <div class="text-xs text-muted">
-                ${escapeHTML(THAI_DOW[c.dow])} ${escapeHTML(c.time)} · ${escapeHTML(c.room || 'ห้อง N/A')} ${c.info && c.info !== c.room ? `| ${escapeHTML(c.info)}` : ''}
+                ${escapeHTML(THAI_DOW[c.dow])} ${escapeHTML(c.time)} · ${escapeHTML(c.room || 'ห้อง N/A')}
+              </div>
+              <div class="flex items-center gap-1.5 max-w-md">
+                <span class="text-[11px] font-bold text-muted shrink-0">📍 ช่องทางส่ง:</span>
+                <input
+                  type="text"
+                  value="${escapeHTML(c.info || '')}"
+                  data-course-info-id="${escapeHTML(c.id)}"
+                  placeholder="ระบุช่องทางส่งงาน (เช่น LINE / Teams / Classroom)"
+                  class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-pageBg border border-cardBorder text-xs text-[#14213D] focus:outline-none focus:ring-2 focus:ring-navy"
+                />
               </div>
             </div>
             <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-              <button onclick="startEditCourse('${escapeHTML(c.id)}')" class="px-3 py-1.5 rounded-xl border border-cardBorder bg-white hover:bg-blue-50 text-blue-700 dark:text-blue-400 text-xs font-bold transition">
+              <button type="button" data-action="edit-course" data-id="${escapeHTML(c.id)}" class="px-3 py-1.5 rounded-xl border border-cardBorder bg-white hover:bg-blue-50 text-blue-700 dark:text-blue-400 text-xs font-bold transition">
                 ✎ แก้ไข
               </button>
-              <button onclick="deleteCourse('${escapeHTML(c.id)}')" class="px-3 py-1.5 rounded-xl border border-cardBorder bg-pageBg hover:bg-[#FBE4E8] text-[#8B1230] dark:text-rose-400 text-xs font-bold transition">
+              <button type="button" data-action="delete-course" data-id="${escapeHTML(c.id)}" class="px-3 py-1.5 rounded-xl border border-cardBorder bg-pageBg hover:bg-[#FBE4E8] text-[#8B1230] dark:text-rose-400 text-xs font-bold transition">
                 ลบ / ถอน
               </button>
             </div>
@@ -4181,12 +4392,13 @@
           const catObj = getCategoryObj(h.category);
           const isLate = Boolean(h.due) && h.doneDate > h.due;
           const dueNote = h.due ? `กำหนด ${formatThaiShort(h.due)}${isLate ? ' · ช้า' : ''}` : 'ไม่กำหนดวัน';
+          const doneDateFormatted = toDMY(parseYMD(h.doneDate));
           const statusBadge = isLate
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FBE4E8] text-[#8B1230]">ส่งเมื่อ ${toDMY(parseYMD(h.doneDate))} (${dueNote})</span>`
-            : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#DCFCE7] text-[#166534]">✓ ส่งเมื่อ ${toDMY(parseYMD(h.doneDate))} (${dueNote})</span>`;
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FBE4E8] text-[#8B1230]">ส่งเมื่อ ${doneDateFormatted} (${dueNote})</span>`
+            : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#DCFCE7] text-[#166534]">✓ ส่งเมื่อ ${doneDateFormatted} (${dueNote})</span>`;
 
           return `
-            <div class="bg-white rounded-xl border border-cardBorder p-3.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="bg-white rounded-xl border border-cardBorder p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="space-y-1 min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${catObj.badgeClass}">${catObj.icon} ${catObj.label}</span>
@@ -4200,10 +4412,10 @@
                 <p class="text-xs text-muted whitespace-pre-line-wrap">${escapeHTML(h.task)}</p>
               </div>
               <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                <button onclick="restoreHistoryItem('${escapeHTML(h.id)}')" class="px-3 py-1.5 rounded-xl border border-cardBorder bg-white hover:bg-blue-50 text-blue-700 dark:text-blue-400 text-xs font-bold transition">
+                <button type="button" data-action="restore-history" data-id="${escapeHTML(h.id)}" class="px-3 py-1.5 rounded-xl border border-cardBorder bg-white hover:bg-blue-50 text-blue-700 dark:text-blue-400 text-xs font-bold transition">
                   ↩ กู้คืน
                 </button>
-                <button onclick="deleteHistoryItem('${escapeHTML(h.id)}')" class="px-3 py-1.5 rounded-xl border border-cardBorder bg-pageBg hover:bg-[#FBE4E8] text-[#8B1230] dark:text-rose-400 text-xs font-bold transition">
+                <button type="button" data-action="delete-history" data-id="${escapeHTML(h.id)}" class="px-3 py-1.5 rounded-xl border border-cardBorder bg-pageBg hover:bg-[#FBE4E8] text-[#8B1230] dark:text-rose-400 text-xs font-bold transition">
                   ลบ
                 </button>
               </div>
@@ -4242,12 +4454,7 @@
     function downloadHomeworkTxt() {
       const content = generateHomeworkTxtString();
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'homework.txt';
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlobFile(blob, 'homework.txt');
       showToast('ดาวน์โหลดไฟล์ homework.txt แล้ว');
     }
 
@@ -4396,13 +4603,13 @@
 
       if (!notifPrefs.autoPopup) {
         headerBtn.innerHTML = '<span>🔕 ปิดแจ้งเตือนอยู่</span>';
-        headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white text-muted border border-black/10 text-xs sm:text-sm font-bold shadow-2xs transition active:scale-95';
+        headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 hover:bg-white text-muted border border-black/10 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95';
       } else if (perm === 'granted') {
         headerBtn.innerHTML = '<span>🔔 แจ้งเตือนเปิดอยู่</span>';
-        headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white text-teal-800 border border-teal-600/30 text-xs sm:text-sm font-bold shadow-2xs transition active:scale-95';
+        headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white text-teal-800 border border-teal-600/30 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95';
       } else {
         headerBtn.innerHTML = '<span>🔔 ตั้งค่าแจ้งเตือน</span>';
-        headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white text-[#14213D] border border-black/10 text-xs sm:text-sm font-bold shadow-2xs transition active:scale-95';
+        headerBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white text-[#14213D] border border-black/10 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95';
       }
 
       if (perm === 'granted') {
@@ -4494,12 +4701,20 @@
       });
     }
 
+    let sharedAudioCtx = null;
+
     function playNotificationChime(isMidnight) {
       if (!notifPrefs.sound) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        const ctx = sharedAudioCtx;
         const notes = isMidnight ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880.0];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
@@ -4578,12 +4793,13 @@
           else { statusLabel = 'ส่งพรุ่งนี้'; statusClass = 'bg-[#FBE4E8] text-[#8B1230]'; }
 
           const isReady = Boolean(it.readyToSubmit);
+          const safeAlertId = escapeHTML(it.id);
           const readyPill = isReady ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FEF3C7] text-[#92400E] border border-amber-300">📦 รอส่ง</span>` : '';
           const readyBtn = isReady
-            ? `<button onclick="toggleReadyToSubmit('${escapeHTML(it.id)}')" class="px-2.5 py-2 rounded-xl bg-[#FEF3C7] border border-amber-400 text-[#92400E] text-xs font-bold transition active:scale-95">✓ รอส่ง</button>`
-            : `<button onclick="toggleReadyToSubmit('${escapeHTML(it.id)}')" class="px-2.5 py-2 rounded-xl bg-[#FFFBEB] border border-amber-200 hover:bg-[#FEF3C7] text-[#92400E] text-xs font-bold transition active:scale-95">📦 รอส่ง</button>`;
+            ? `<button type="button" data-action="ready" data-id="${safeAlertId}" class="px-2.5 py-2 rounded-xl bg-[#FEF3C7] dark:bg-amber-900/50 border border-amber-400 text-[#92400E] dark:text-amber-200 text-xs font-bold transition active:scale-95">✓ รอส่ง</button>`
+            : `<button type="button" data-action="ready" data-id="${safeAlertId}" class="px-2.5 py-2 rounded-xl bg-[#FFFBEB] dark:bg-amber-950/40 border border-amber-200 dark:border-amber-700/60 hover:bg-[#FEF3C7] text-[#92400E] dark:text-amber-300 text-xs font-bold transition active:scale-95">📦 รอส่ง</button>`;
           return `
-            <div class="rounded-xl border ${isReady ? 'border-amber-400' : 'border-cardBorder'} bg-white p-3.5 shadow-xs flex items-start justify-between gap-3">
+            <div class="rounded-xl border ${isReady ? 'border-amber-400' : 'border-cardBorder'} bg-white p-3.5 shadow-sm flex items-start justify-between gap-3">
               <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${statusClass}">${statusLabel} (${formatThaiShort(it.due)})</span>
@@ -4598,7 +4814,7 @@
               </div>
               <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
                 ${readyBtn}
-                <button onclick="completeItem('${escapeHTML(it.id)}')" class="px-3 py-2 rounded-xl bg-[#DCFCE7] hover:bg-teal-600 text-[#166534] hover:text-white text-xs font-bold transition active:scale-95">
+                <button type="button" data-action="complete" data-id="${safeAlertId}" class="px-3 py-2 rounded-xl bg-[#DCFCE7] hover:bg-teal-600 text-[#166534] hover:text-white text-xs font-bold transition active:scale-95">
                   ✓ เสร็จแล้ว
                 </button>
               </div>
@@ -4819,15 +5035,8 @@
       const payload = buildFullBackupPayload();
       const jsonStr = JSON.stringify(payload, null, 2);
       const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
       const dateStr = toYMD(getTodayDate());
-      a.href = url;
-      a.download = `homework-backup-${dateStr}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      downloadBlobFile(blob, `homework-backup-${dateStr}.json`);
       showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) เรียบร้อยแล้ว');
     }
 
@@ -4861,8 +5070,15 @@
             if (isStructuredBackup) {
               applyStructuredBackupObject(parsed);
             } else {
+              const ALLOWED_STORAGE_PREFIXES = [
+                'hwlist_data_',
+                'hwlist_local_profile_',
+                'hwlist_notif_prefs_',
+                'hwlist_last_day_',
+                'hwlist_last_sched_notif_'
+              ];
               Object.keys(parsed).forEach(key => {
-                if (typeof parsed[key] === 'string') {
+                if (typeof parsed[key] === 'string' && ALLOWED_STORAGE_PREFIXES.some(p => key.startsWith(p))) {
                   safeSetStorage(key, parsed[key]);
                 }
               });
@@ -4927,7 +5143,13 @@
       } catch (e) {}
 
       if (!syncId || syncId.length < 6) {
-        syncId = "hw-" + (Math.random().toString(36) + "000000").substring(2, 8);
+        if (window.crypto && window.crypto.getRandomValues) {
+          const rnd = new Uint8Array(9);
+          window.crypto.getRandomValues(rnd);
+          syncId = "hw-" + Array.from(rnd, b => b.toString(36).padStart(2, '0')).join('').slice(0, 12);
+        } else {
+          syncId = "hw-" + (Math.random().toString(36) + "000000000000").substring(2, 14);
+        }
         try {
           localStorage.setItem("hw_firebase_sync_id", syncId);
         } catch (e) {}
@@ -4974,13 +5196,13 @@
         if (headerPill) {
           if (state === "synced") {
             headerPill.innerHTML = `<span>☁️</span><span>ซิงก์แล้ว (${escapeHTML(syncId)})</span>`;
-            headerPill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 hover:bg-white text-teal-800 text-xs font-bold transition shadow-2xs border border-teal-600/30";
+            headerPill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 hover:bg-white text-teal-800 text-xs font-bold transition shadow-sm border border-teal-600/30";
           } else if (state === "syncing") {
             headerPill.innerHTML = `<span>⏳</span><span>กำลังซิงก์...</span>`;
-            headerPill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/80 text-[#92400E] text-xs font-bold transition shadow-2xs border border-amber-400/40";
+            headerPill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/80 text-[#92400E] text-xs font-bold transition shadow-sm border border-amber-400/40";
           } else {
             headerPill.innerHTML = `<span>⚠️</span><span>${escapeHTML(label || "เชื่อมต่อไม่สำเร็จ")}</span>`;
-            headerPill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 text-[#8B1230] text-xs font-bold transition shadow-2xs border border-red-400/40";
+            headerPill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 text-[#8B1230] text-xs font-bold transition shadow-sm border border-red-400/40";
           }
         }
 
@@ -5561,23 +5783,23 @@
             const ev = evaluatePlanGrade(p);
             const excluded = p.includeInGpa === false;
             const selectedCls = isSelected
-              ? 'bg-pageBg/90 dark:bg-slate-800 ring-2 ring-[#14213D] dark:ring-white shadow-2xs'
+              ? 'bg-pageBg/90 dark:bg-slate-800 ring-2 ring-[#14213D] dark:ring-white shadow-sm'
               : 'hover:bg-pageBg/60 dark:hover:bg-slate-800/60';
             return `
-              <div onclick="selectGradePlan('${escapeHTML(p.id)}')" class="py-2.5 px-2.5 my-0.5 flex items-center justify-between gap-2 rounded-xl cursor-pointer transition ${selectedCls} ${excluded ? 'opacity-55' : ''}">
+              <button type="button" data-action="select-grade-plan" data-id="${escapeHTML(p.id)}" class="w-full text-left py-2.5 px-2.5 my-0.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl cursor-pointer transition ${selectedCls} ${excluded ? 'opacity-55' : ''}">
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background:${sanitizeHexColor(p.bg, '#E3E6EC')}; color:${sanitizeHexColor(p.fg, '#14213D')};">${escapeHTML(p.code)}</span>
-                    <span class="text-xs sm:text-sm font-bold text-[#14213D] truncate">${escapeHTML(formatEnglishSubjectName(p.name))}</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0" style="background:${sanitizeHexColor(p.bg, '#E3E6EC')}; color:${sanitizeHexColor(p.fg, '#14213D')};">${escapeHTML(p.code)}</span>
+                    <span class="text-xs sm:text-sm font-bold text-[#14213D] break-words leading-snug">${escapeHTML(formatEnglishSubjectName(p.name))}</span>
                     ${excluded ? '<span class="text-[10px] font-bold text-muted">(ไม่นับ GPA)</span>' : ''}
                   </div>
                   <div class="text-[11px] text-muted mt-0.5">ได้จริง ${ev.actualEarned} · คาดการณ์รวม ${ev.projectedTotal} / ${ev.totalWeight} คะแนน</div>
                 </div>
-                <div class="flex items-center gap-2.5 shrink-0">
+                <div class="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
                   <span class="text-xs font-bold text-muted">${Number(p.credits) || 0} นก.</span>
                   <span class="w-9 text-center py-0.5 rounded-lg text-xs font-bold ${ev.badgeBg}">${ev.letter}</span>
                 </div>
-              </div>
+              </button>
             `;
           }).join('');
         }
@@ -5611,8 +5833,8 @@
 
       const codeEl = document.getElementById('active-grade-subj-code');
       codeEl.textContent = activePlan.code || 'COURSE';
-      codeEl.style.background = activePlan.bg || '#E3E6EC';
-      codeEl.style.color = activePlan.fg || '#14213D';
+      codeEl.style.background = sanitizeHexColor(activePlan.bg, '#E3E6EC');
+      codeEl.style.color = sanitizeHexColor(activePlan.fg, '#14213D');
       document.getElementById('active-grade-subj-name').textContent = formatEnglishSubjectName(activePlan.name);
 
       const customTag = document.getElementById('active-grade-custom-tag');
@@ -5664,33 +5886,34 @@
           const rowBorder = isActual
             ? 'border-emerald-500/35 bg-emerald-50/35 dark:bg-emerald-950/20'
             : 'border-indigo-400/35 bg-indigo-50/35 dark:bg-indigo-950/20';
+          const safeCompId = escapeHTML(comp.id);
           const statusBtn = isActual
-            ? `<button type="button" onclick="toggleGradeComponentStatus('${escapeHTML(comp.id)}')" class="w-full h-9 px-2.5 rounded-xl bg-[#DCFCE7] hover:bg-emerald-200 text-[#166534] border border-emerald-500/35 text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1">
+            ? `<button type="button" data-action="toggle-comp-status" data-id="${safeCompId}" class="w-full h-9 px-2.5 rounded-xl bg-[#DCFCE7] hover:bg-emerald-200 text-[#166534] border border-emerald-500/35 text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1">
                 <span>✅ ได้จริง</span>
               </button>`
-            : `<button type="button" onclick="toggleGradeComponentStatus('${escapeHTML(comp.id)}')" class="w-full h-9 px-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 dark:bg-indigo-900/70 dark:text-indigo-200 border border-indigo-400/40 text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1">
+            : `<button type="button" data-action="toggle-comp-status" data-id="${safeCompId}" class="w-full h-9 px-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 dark:bg-indigo-900/70 dark:text-indigo-200 border border-indigo-400/40 text-xs font-bold transition active:scale-95 flex items-center justify-center gap-1">
                 <span>🔮 คาดการณ์</span>
               </button>`;
 
           return `
             <div class="rounded-xl border ${rowBorder} p-2.5 sm:p-3 grid grid-cols-12 gap-2 items-center">
               <div class="col-span-12 sm:col-span-4">
-                <input type="text" value="${escapeHTML(comp.name)}" onchange="updateGradeComponentField('${escapeHTML(comp.id)}', 'name', this.value)" placeholder="ชื่อหมวดคะแนน" class="w-full h-9 px-2.5 rounded-lg bg-white border border-cardBorder text-xs sm:text-sm font-bold text-[#14213D] focus:outline-none focus:ring-2 focus:ring-navy" />
+                <input type="text" value="${escapeHTML(comp.name)}" data-comp-field="name" data-id="${safeCompId}" placeholder="ชื่อหมวดคะแนน" class="w-full h-9 px-2.5 rounded-lg bg-white border border-cardBorder text-xs sm:text-sm font-bold text-[#14213D] focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div class="col-span-4 sm:col-span-2">
                 <label class="block sm:hidden text-[10px] font-bold text-muted mb-0.5">ได้คะแนน</label>
-                <input type="number" step="0.1" min="0" max="${Number(comp.max) || 100}" value="${comp.score}" oninput="updateGradeComponentField('${escapeHTML(comp.id)}', 'score', this.value, false)" onchange="updateGradeComponentField('${escapeHTML(comp.id)}', 'score', this.value, true)" class="w-full h-9 px-2 rounded-lg bg-white border border-cardBorder text-center text-xs sm:text-sm font-bold text-[#14213D] focus:outline-none focus:ring-2 focus:ring-navy" />
+                <input type="number" step="0.1" min="0" max="${Number(comp.max) || 100}" value="${comp.score}" data-comp-field="score" data-id="${safeCompId}" class="w-full h-9 px-2 rounded-lg bg-white border border-cardBorder text-center text-xs sm:text-sm font-bold text-[#14213D] focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div class="col-span-3 sm:col-span-2">
                 <label class="block sm:hidden text-[10px] font-bold text-muted mb-0.5">เต็ม</label>
-                <input type="number" step="0.5" min="0" max="100" value="${comp.max}" oninput="updateGradeComponentField('${escapeHTML(comp.id)}', 'max', this.value, false)" onchange="updateGradeComponentField('${escapeHTML(comp.id)}', 'max', this.value, true)" class="w-full h-9 px-2 rounded-lg bg-white border border-cardBorder text-center text-xs sm:text-sm font-bold text-muted focus:outline-none focus:ring-2 focus:ring-navy" />
+                <input type="number" step="0.5" min="0" max="100" value="${comp.max}" data-comp-field="max" data-id="${safeCompId}" class="w-full h-9 px-2 rounded-lg bg-white border border-cardBorder text-center text-xs sm:text-sm font-bold text-muted focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div class="col-span-4 sm:col-span-3">
                 <label class="block sm:hidden text-[10px] font-bold text-muted mb-0.5">สถานะ</label>
                 ${statusBtn}
               </div>
               <div class="col-span-1 flex justify-end self-end sm:self-center">
-                <button type="button" onclick="deleteGradeComponentRow('${escapeHTML(comp.id)}')" title="ลบหมวดคะแนนนี้" class="w-8 h-9 rounded-lg bg-white hover:bg-[#FBE4E8] border border-cardBorder text-[#8B1230] text-xs font-bold transition">
+                <button type="button" data-action="delete-comp" data-id="${safeCompId}" title="ลบหมวดคะแนนนี้" class="w-8 h-9 rounded-lg bg-white hover:bg-[#FBE4E8] border border-cardBorder text-[#8B1230] text-xs font-bold transition">
                   ✕
                 </button>
               </div>
@@ -5743,17 +5966,26 @@
       const comp = plan.components.find(c => c.id === compId);
       if (!comp) return;
 
+      const rawStr = String(rawVal ?? '').trim();
+      if (!shouldRerender && (field === 'score' || field === 'max') && rawStr === '') {
+        return; // อย่าเพิ่งล้างค่าขณะผู้ใช้ลบตัวเลขเพื่อพิมพ์ใหม่
+      }
+
       if (field === 'name') {
-        comp.name = String(rawVal || '').trim() || 'หมวดคะแนน';
+        comp.name = rawStr || 'หมวดคะแนน';
       } else if (field === 'max') {
-        const newMax = Math.max(0, Math.min(100, Number(rawVal) || 0));
+        const parsedMax = Number(rawStr);
+        if (!Number.isFinite(parsedMax)) return;
+        const newMax = Math.max(0, Math.min(100, parsedMax));
         comp.max = newMax;
-        if ((Number(comp.score) || 0) > newMax) {
+        if (shouldRerender && (Number(comp.score) || 0) > newMax) {
           comp.score = newMax;
         }
       } else if (field === 'score') {
+        const parsedScore = Number(rawStr);
+        if (!Number.isFinite(parsedScore)) return;
         const maxAllowed = Math.max(0, Number(comp.max) || 0);
-        comp.score = Math.max(0, Math.min(maxAllowed, Number(rawVal) || 0));
+        comp.score = Math.max(0, Math.min(maxAllowed, parsedScore));
       }
 
       saveData();
@@ -6192,6 +6424,95 @@
       }
     });
 
+    function isGeminiFatalKeyError(msg, status) {
+      return /api[_\s-]?key|permission|unauthorized|forbidden/i.test(msg || '') || status === 401 || status === 403;
+    }
+
+    async function callGeminiVisionJson({ apiKey, promptText, responseSchema, base64, mimeType }) {
+      const requestBody = {
+        contents: [{
+          parts: [
+            { text: promptText },
+            { inlineData: { mimeType, data: base64 } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
+          responseSchema
+        }
+      };
+
+      const tryModel = async (modelName) => {
+        const cleanModel = String(modelName || '').replace(/^models\//, '');
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestBody)
+        });
+        const json = await res.json();
+        return { ok: res.ok, status: res.status, json, model: cleanModel };
+      };
+
+      const triedModels = new Set();
+      let lastErrorMsg = '';
+      const candidates = [];
+
+      try {
+        const cachedModel = sessionStorage.getItem('hwlist_gemini_working_model');
+        if (cachedModel) candidates.push(cachedModel);
+      } catch {}
+
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (listRes.ok) {
+          const listJson = await listRes.json();
+          const availableModels = Array.isArray(listJson.models) ? listJson.models : [];
+          const validFlashModels = availableModels
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => String(m.name || '').replace(/^models\//, ''))
+            .filter(name => /^gemini-/i.test(name) && /flash/i.test(name) && !/omni|2\.0-flash|1\.5-flash|1\.0|image|tts|audio|live/i.test(name));
+
+          const g3 = validFlashModels.filter(n => /^gemini-3/i.test(n)).sort((a, b) => b.localeCompare(a));
+          const others = validFlashModels.filter(n => !/^gemini-3/i.test(n)).sort((a, b) => b.localeCompare(a));
+          candidates.push(...g3, ...others);
+        } else {
+          const errJson = await listRes.json().catch(() => ({}));
+          lastErrorMsg = errJson?.error?.message || `HTTP ${listRes.status}`;
+          if (isGeminiFatalKeyError(lastErrorMsg, listRes.status)) {
+            throw new Error(lastErrorMsg);
+          }
+        }
+      } catch (err) {
+        if (isGeminiFatalKeyError(err?.message, 0)) throw err;
+      }
+
+      candidates.push('gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest');
+
+      for (const candidate of candidates) {
+        const clean = String(candidate || '').replace(/^models\//, '');
+        if (!clean || triedModels.has(clean)) continue;
+        triedModels.add(clean);
+
+        const result = await tryModel(clean);
+        if (result.ok) {
+          try { sessionStorage.setItem('hwlist_gemini_working_model', result.model); } catch {}
+          const rawText = result.json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+          const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+          return JSON.parse(cleanedJson);
+        } else {
+          lastErrorMsg = result.json?.error?.message || `HTTP ${result.status}`;
+          if (isGeminiFatalKeyError(lastErrorMsg, result.status)) {
+            try { sessionStorage.removeItem('hwlist_gemini_working_model'); } catch {}
+            break;
+          }
+        }
+      }
+
+      throw new Error(lastErrorMsg || 'ไม่สามารถเชื่อมต่อ Gemini API ได้');
+    }
+
     async function runGeminiHomeworkScan() {
       const apiKey = getGeminiApiKey();
       if (!apiKey) {
@@ -6243,142 +6564,25 @@ ${courseCatalog || '- ยังไม่มีรายวิชาในระ�
 3. "category": เลือกได้ 5 ค่าเท่านั้น คือ "homework" (การบ้าน/แบบฝึกหัด), "exam" (สอบ/ควิซ), "lab" (แล็บ/ปฏิบัติการ), "project" (โปรเจกต์), "report" (รายงาน)
 4. "task": สรุปรายละเอียดงาน ขอบเขต หรือหน้า/ข้อที่ต้องทำให้อ่านง่ายและครบถ้วน`;
 
-        const requestBody = {
-          contents: [{
-            parts: [
-              { text: promptText },
-              {
-                inlineData: {
-                  mimeType: aiScannedImageMime,
-                  data: aiScannedImageBase64
-                }
-              }
-            ]
-          }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'ARRAY',
-              items: {
-                type: 'OBJECT',
-                properties: {
-                  subject: { type: 'STRING' },
-                  due: { type: 'STRING' },
-                  category: { type: 'STRING' },
-                  task: { type: 'STRING' }
-                },
-                required: ['subject', 'due', 'category', 'task']
-              }
+        const parsed = await callGeminiVisionJson({
+          apiKey,
+          promptText,
+          base64: aiScannedImageBase64,
+          mimeType: aiScannedImageMime,
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                subject: { type: 'STRING' },
+                due: { type: 'STRING' },
+                category: { type: 'STRING' },
+                task: { type: 'STRING' }
+              },
+              required: ['subject', 'due', 'category', 'task']
             }
           }
-        };
-
-        const gemini3Presets = [
-          'gemini-3-flash-preview',
-          'gemini-3.8-flash',
-          'gemini-3.5-flash',
-          'gemini-3.1-flash',
-          'gemini-3.0-flash'
-        ];
-        const fallbackPresets = [
-          'gemini-2.5-flash',
-          'gemini-2.5-flash-lite',
-          'gemini-flash-latest'
-        ];
-        const triedModels = new Set();
-        let responseData = null;
-        let lastErrorMsg = '';
-        let usedModelName = '';
-
-        async function callGeminiModel(modelName) {
-          const cleanModel = String(modelName || '').replace(/^models\//, '');
-          triedModels.add(cleanModel);
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestBody)
-          });
-          const json = await res.json();
-          return { ok: res.ok, status: res.status, json, model: cleanModel };
-        }
-
-        function isFatalKeyError(msg, status) {
-          return /api[_\s-]?key|permission|unauthorized|forbidden/i.test(msg) || status === 401 || status === 403;
-        }
-
-        // 1. Try Gemini 3 Flash presets first
-        for (const modelName of gemini3Presets) {
-          const result = await callGeminiModel(modelName);
-          if (result.ok) {
-            responseData = result.json;
-            usedModelName = result.model;
-            break;
-          } else {
-            lastErrorMsg = (result.json && result.json.error && result.json.error.message) || `HTTP ${result.status}`;
-            if (isFatalKeyError(lastErrorMsg, result.status)) break;
-          }
-        }
-
-        // 2. Auto-discover any other available Gemini 3 Flash models from the user's API key (excluding omni/audio/tts/image)
-        if (!responseData && !isFatalKeyError(lastErrorMsg, 0)) {
-          try {
-            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-            if (listRes.ok) {
-              const listJson = await listRes.json();
-              const availableModels = Array.isArray(listJson.models) ? listJson.models : [];
-              const validFlashModels = availableModels
-                .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-                .map(m => String(m.name || '').replace(/^models\//, ''))
-                .filter(name => /^gemini-/i.test(name) && /flash/i.test(name) && !/omni|2\.0-flash|1\.5-flash|1\.0|image|tts|audio|live/i.test(name));
-
-              const gemini3Discovered = validFlashModels
-                .filter(name => /^gemini-3/i.test(name) && !triedModels.has(name))
-                .sort((a, b) => b.localeCompare(a));
-
-              for (const candidate of gemini3Discovered) {
-                const retryRes = await callGeminiModel(candidate);
-                if (retryRes.ok) {
-                  responseData = retryRes.json;
-                  usedModelName = retryRes.model;
-                  break;
-                } else {
-                  lastErrorMsg = (retryRes.json && retryRes.json.error && retryRes.json.error.message) || lastErrorMsg;
-                }
-              }
-
-              // 3. Fallback to Gemini 2.5 Flash / other valid Flash models if Gemini 3 is unavailable on this key
-              if (!responseData) {
-                const remainingCandidates = [
-                  ...fallbackPresets,
-                  ...validFlashModels.filter(name => !/^gemini-3/i.test(name))
-                ].filter(name => !triedModels.has(name));
-
-                for (const candidate of remainingCandidates) {
-                  const retryRes = await callGeminiModel(candidate);
-                  if (retryRes.ok) {
-                    responseData = retryRes.json;
-                    usedModelName = retryRes.model;
-                    break;
-                  } else {
-                    lastErrorMsg = (retryRes.json && retryRes.json.error && retryRes.json.error.message) || lastErrorMsg;
-                  }
-                }
-              }
-            }
-          } catch (discoverErr) {
-            console.warn('Model discovery fallback skipped:', discoverErr);
-          }
-        }
-
-        if (!responseData) {
-          throw new Error(lastErrorMsg || 'ไม่สามารถเชื่อมต่อ Gemini API ได้');
-        }
-
-        const rawText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-        const parsed = JSON.parse(cleanedJson);
+        });
 
         if (!Array.isArray(parsed) || parsed.length === 0) {
           throw new Error('AI ไม่พบรายการการบ้านหรืองานที่ได้รับมอบหมายในรูปภาพนี้');
@@ -6584,74 +6788,26 @@ ${courseCatalog || '- ยังไม่มีรายวิชาในระ�
 5. "room": ห้องเรียนหรืออาคารเรียน (หากในรูปไม่ระบุห้องเรียน ให้ใส่คำว่า "ห้อง N/A")
 หมายเหตุ: หาก 1 วิชาเรียนหลายวันหรือหลายช่วงเวลา ให้แยกออกมาเป็นคนละ Object ตามแต่ละคาบเรียน`;
 
-        const requestBody = {
-          contents: [{
-            parts: [
-              { text: promptText },
-              {
-                inlineData: {
-                  mimeType: aiScheduleImageMime,
-                  data: aiScheduleImageBase64
-                }
-              }
-            ]
-          }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: 'ARRAY',
-              items: {
-                type: 'OBJECT',
-                properties: {
-                  code: { type: 'STRING' },
-                  name: { type: 'STRING' },
-                  dow: { type: 'INTEGER' },
-                  time: { type: 'STRING' },
-                  room: { type: 'STRING' }
-                },
-                required: ['code', 'name', 'dow', 'time', 'room']
-              }
+        const parsed = await callGeminiVisionJson({
+          apiKey,
+          promptText,
+          base64: aiScheduleImageBase64,
+          mimeType: aiScheduleImageMime,
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                code: { type: 'STRING' },
+                name: { type: 'STRING' },
+                dow: { type: 'INTEGER' },
+                time: { type: 'STRING' },
+                room: { type: 'STRING' }
+              },
+              required: ['code', 'name', 'dow', 'time', 'room']
             }
           }
-        };
-
-        const modelCandidates = [
-          'gemini-3-flash-preview',
-          'gemini-2.5-flash',
-          'gemini-2.5-flash-lite',
-          'gemini-flash-latest'
-        ];
-
-        let responseData = null;
-        let lastErrorMsg = '';
-
-        for (const modelName of modelCandidates) {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestBody)
-          });
-          const json = await res.json();
-          if (res.ok) {
-            responseData = json;
-            break;
-          } else {
-            lastErrorMsg = (json && json.error && json.error.message) || `HTTP ${res.status}`;
-            if (/api[_\s-]?key|permission|unauthorized|forbidden/i.test(lastErrorMsg) || res.status === 401 || res.status === 403) {
-              break;
-            }
-          }
-        }
-
-        if (!responseData) {
-          throw new Error(lastErrorMsg || 'ไม่สามารถเชื่อมต่อ Gemini API ได้');
-        }
-
-        const rawText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-        const parsed = JSON.parse(cleanedJson);
+        });
 
         if (!Array.isArray(parsed) || parsed.length === 0) {
           throw new Error('AI ไม่พบข้อมูลรายวิชาในรูปภาพตารางเรียนนี้');
@@ -6667,7 +6823,8 @@ ${courseCatalog || '- ยังไม่มีรายวิชาในระ�
             name: String(item.name || '').trim(),
             dow: validDow,
             time: timeClean || '09:00–12:00',
-            room: roomClean
+            room: roomClean,
+            info: String(item.info || '').trim()
           };
         }).filter(s => s.name.length > 0);
 
@@ -6729,9 +6886,13 @@ ${courseCatalog || '- ยังไม่มีรายวิชาในระ�
                 <label class="block text-[10px] font-bold text-muted mb-0.5">เวลาเรียน</label>
                 <input type="text" value="${escapeHTML(slot.time)}" onchange="aiExtractedScheduleSlots[${index}].time = this.value.trim().replace(/\./g, ':').replace(/\s*[-–—]\s*/g, '–')" class="w-full h-9 px-2.5 rounded-lg bg-white border border-cardBorder text-xs font-semibold text-[#14213D]" />
               </div>
-              <div class="sm:col-span-12">
-                <label class="block text-[10px] font-bold text-muted mb-0.5">ห้องเรียน / ช่องทางส่งงาน</label>
+              <div class="sm:col-span-6">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">ห้องเรียน</label>
                 <input type="text" value="${escapeHTML(slot.room)}" onchange="aiExtractedScheduleSlots[${index}].room = this.value.trim() || 'ห้อง N/A'" class="w-full h-8 px-2.5 rounded-lg bg-white border border-cardBorder text-xs text-[#14213D]" />
+              </div>
+              <div class="sm:col-span-6">
+                <label class="block text-[10px] font-bold text-muted mb-0.5">ช่องทางส่งงาน (LINE / Teams)</label>
+                <input type="text" value="${escapeHTML(slot.info || '')}" onchange="aiExtractedScheduleSlots[${index}].info = this.value.trim()" placeholder="เช่น กลุ่ม LINE / Teams (ไม่บังคับ)" class="w-full h-8 px-2.5 rounded-lg bg-white border border-cardBorder text-xs text-[#14213D]" />
               </div>
             </div>
           </div>
@@ -6745,7 +6906,8 @@ ${courseCatalog || '- ยังไม่มีรายวิชาในระ�
         name: '',
         dow: 1,
         time: '09:00–12:00',
-        room: 'ห้อง N/A'
+        room: 'ห้อง N/A',
+        info: ''
       });
       renderAiScheduleSlotsList();
     }
@@ -6785,7 +6947,7 @@ ${courseCatalog || '- ยังไม่มีรายวิชาในระ�
           dow: Number(slot.dow ?? 1),
           time: String(slot.time || '09:00–12:00').trim().replace(/\./g, ':').replace(/\s*[-–—]\s*/g, '–'),
           room: roomVal,
-          info: roomVal !== 'ห้อง N/A' ? roomVal : '',
+          info: String(slot.info || '').trim(),
           bg: theme.bg,
           fg: theme.fg,
           dot: theme.dot
@@ -6810,7 +6972,143 @@ ${courseCatalog || '- ยังไม่มีรายวิชาในระ�
     // =========================================================================
     // 12. Boot Application
     // =========================================================================
+    let _listenersInitialized = false;
+
+    function bindImageDropzone(zoneId, onFile) {
+      const zone = document.getElementById(zoneId);
+      if (!zone) return;
+      ['dragenter', 'dragover'].forEach(ev => {
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          zone.classList.add('ring-2', 'ring-indigo-500');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          zone.classList.remove('ring-2', 'ring-indigo-500');
+        });
+      });
+      zone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) onFile(file);
+      });
+    }
+
+    function initDelegatedEventListeners() {
+      if (_listenersInitialized) return;
+      _listenersInitialized = true;
+
+      const filterBar = document.getElementById('subject-filter-bar');
+      if (filterBar) {
+        filterBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-subj]');
+          if (btn) setSubjectFilter(btn.dataset.subj);
+        });
+      }
+
+      const handleTaskActionClick = (e) => {
+        const btn = e.target.closest('[data-action][data-id]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        if (action === 'ready') toggleReadyToSubmit(id);
+        else if (action === 'complete') completeItem(id);
+        else if (action === 'calendar') { closeAllTaskActionMenus(); openGoogleCalendarForTask(id); }
+        else if (action === 'edit') { closeAllTaskActionMenus(); startEdit(id); }
+        else if (action === 'delete') { closeAllTaskActionMenus(); deleteActiveItem(id); }
+        else if (action === 'restore-history') restoreHistoryItem(id);
+        else if (action === 'delete-history') deleteHistoryItem(id);
+      };
+
+      document.getElementById('view-list')?.addEventListener('click', handleTaskActionClick);
+      document.getElementById('urgent-alert-list')?.addEventListener('click', handleTaskActionClick);
+
+      const manageListEl = document.getElementById('manage-courses-list');
+      manageListEl?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action][data-id]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        if (action === 'edit-course') startEditCourse(id);
+        else if (action === 'delete-course') deleteCourse(id);
+      });
+      manageListEl?.addEventListener('change', (e) => {
+        const inp = e.target.closest('[data-course-info-id]');
+        if (!inp) return;
+        const targetCourse = courses.find(c => c.id === inp.dataset.courseInfoId);
+        if (!targetCourse) return;
+        const newInfo = inp.value.trim();
+        courses.forEach(c => {
+          if (c.id === targetCourse.id || c.name === targetCourse.name) {
+            c.info = newInfo;
+          }
+        });
+        saveData();
+        syncSubjectDropdown();
+        renderAll();
+        showToast(newInfo ? `บันทึกช่องทางส่งงาน "${newInfo}" แล้ว` : 'ล้างช่องทางส่งงานแล้ว');
+      });
+
+      document.getElementById('all-subjects-gpa-list')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="select-grade-plan"][data-id]');
+        if (btn) selectGradePlan(btn.dataset.id);
+      });
+
+      const compList = document.getElementById('grade-components-list');
+      if (compList) {
+        compList.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action][data-id]');
+          if (!btn) return;
+          const { action, id } = btn.dataset;
+          if (action === 'toggle-comp-status') toggleGradeComponentStatus(id);
+          else if (action === 'delete-comp') deleteGradeComponentRow(id);
+        });
+        compList.addEventListener('input', (e) => {
+          const inp = e.target.closest('[data-comp-field][data-id]');
+          if (!inp) return;
+          const { compField, id } = inp.dataset;
+          if (compField === 'score' || compField === 'max') {
+            updateGradeComponentField(id, compField, inp.value, false);
+          }
+        });
+        compList.addEventListener('change', (e) => {
+          const inp = e.target.closest('[data-comp-field][data-id]');
+          if (!inp) return;
+          const { compField, id } = inp.dataset;
+          updateGradeComponentField(id, compField, inp.value, true);
+        });
+      }
+
+      bindImageDropzone('ai-scan-dropzone', processAiInputImageFile);
+      bindImageDropzone('schedule-ai-dropzone', processAiScheduleImageFile);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        closeAllTaskActionMenus();
+        const modalClosers = [
+          ['confirm-modal', closeConfirmModal],
+          ['ai-hw-scanner-modal', closeAiHomeworkScannerModal],
+          ['custom-grade-subj-modal', closeAddCustomGradeSubjectModal],
+          ['grade-scale-modal', closeGradeScaleModal],
+          ['report-admin-modal', closeReportAdminModal],
+          ['notif-modal', closeNotifSettingsModal],
+          ['urgent-alert-modal', closeUrgentAlertModal],
+          ['hw-import-modal', closeHwImportModal],
+          ['install-modal', closeInstallModal],
+          ['online-users-modal', closeOnlineUsersModal],
+          ['cloud-error-modal', closeCloudErrorModal]
+        ];
+        for (const [id, fn] of modalClosers) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            fn();
+            break;
+          }
+        }
+      });
+    }
+
     function bootApp() {
+      initDelegatedEventListeners();
       try {
         const savedProfile = localStorage.getItem(STORAGE_PROFILE);
         currentUser = savedProfile ? { ...getDefaultProfile(), ...JSON.parse(savedProfile) } : getDefaultProfile();
