@@ -2703,7 +2703,13 @@
       safeSetStorage(STORAGE_PROFILE, JSON.stringify(currentUser));
       if (!skipCloudPush) {
         markLocalDataChanged();
-        if (window.cloudSync) window.cloudSync.push();
+        if (window.cloudSync) {
+          if (typeof window.cloudSync.pushImmediate === 'function') {
+            window.cloudSync.pushImmediate();
+          } else {
+            window.cloudSync.push();
+          }
+        }
       }
     }
 
@@ -5467,6 +5473,9 @@
         if (typeof srcProfile.darkMode === 'boolean') {
           currentUser.darkMode = srcProfile.darkMode;
         }
+        if (typeof srcProfile.englishSubjectOnly === 'boolean') {
+          currentUser.englishSubjectOnly = srcProfile.englishSubjectOnly;
+        }
         currentUser.morningTime = srcProfile.morningTime || currentUser.morningTime;
         currentUser.nightTime = srcProfile.nightTime || currentUser.nightTime;
         safeSetStorage(STORAGE_PROFILE, JSON.stringify(currentUser));
@@ -5987,7 +5996,8 @@
           clearTimeout(connectTimeoutTimer);
           const localChangeTs = Number(localStorage.getItem(LS_LOCAL_CHANGE_TS) || 0);
           const lastSyncedTs = Number(localStorage.getItem(LS_LAST_SYNCED_TS) || 0);
-          const hasUnsyncedLocalEdits = localChangeTs > lastSyncedTs && (courses.length > 0 || activeItems.length > 0 || historyItems.length > 0 || gradePlans.length > 0);
+          const hasProfileSetting = Boolean(localStorage.getItem(STORAGE_PROFILE));
+          const hasUnsyncedLocalEdits = localChangeTs > lastSyncedTs && (hasProfileSetting || courses.length > 0 || activeItems.length > 0 || historyItems.length > 0 || gradePlans.length > 0);
 
           if (snap.exists() && snap.val() && snap.val().payload) {
             const remoteData = snap.val();
