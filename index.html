@@ -120,6 +120,10 @@
       border-color: var(--theme-primary) !important;
       box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.16), 0 0 0 1px color-mix(in srgb, var(--theme-primary) 45%, transparent);
     }
+    .menu-open-elevate {
+      position: relative !important;
+      z-index: 60 !important;
+    }
     .task-menu-item:hover {
       background-color: var(--theme-soft);
       color: #14213D;
@@ -307,10 +311,14 @@
     .timetable-table td {
       border: 1px solid #E5E8F0;
     }
+    .timetable-table thead th:not(.timetable-sticky-col) {
+      position: relative;
+      z-index: 10;
+    }
     .timetable-sticky-col {
       position: sticky;
       left: 0;
-      z-index: 10;
+      z-index: 20;
     }
     @keyframes undoShrink {
       from { width: 100%; }
@@ -318,6 +326,510 @@
     }
     .undo-progress-animate {
       animation: undoShrink 5s linear forwards;
+    }
+
+    /* ========================================================= */
+    /* LIQUID GLASS V2 STYLE SYSTEM (Same Colors & Layout)       */
+    /* ========================================================= */
+    body {
+      background-color: #F3F4F8;
+      background-image:
+        radial-gradient(680px circle at 6% 4%, color-mix(in srgb, var(--theme-primary) 38%, transparent) 0%, transparent 60%),
+        radial-gradient(620px circle at 94% 12%, color-mix(in srgb, var(--theme-secondary) 32%, transparent) 0%, transparent 58%),
+        radial-gradient(720px circle at 18% 72%, color-mix(in srgb, var(--theme-primary) 22%, transparent) 0%, transparent 62%),
+        radial-gradient(760px circle at 84% 88%, color-mix(in srgb, var(--theme-secondary) 24%, transparent) 0%, transparent 64%),
+        linear-gradient(180deg, color-mix(in srgb, var(--theme-soft) 55%, #F3F4F8) 0%, #F3F4F8 45%, color-mix(in srgb, var(--theme-soft) 45%, #F3F4F8) 100%);
+      background-attachment: fixed;
+    }
+
+    html.dark body {
+      background-color: #0F172A;
+      background-image:
+        radial-gradient(700px circle at 8% 6%, color-mix(in srgb, var(--theme-primary) 28%, transparent) 0%, transparent 58%),
+        radial-gradient(640px circle at 92% 16%, color-mix(in srgb, var(--theme-secondary) 22%, transparent) 0%, transparent 56%),
+        radial-gradient(740px circle at 22% 82%, color-mix(in srgb, var(--theme-primary) 16%, transparent) 0%, transparent 60%),
+        radial-gradient(700px circle at 82% 90%, color-mix(in srgb, var(--theme-secondary) 14%, transparent) 0%, transparent 60%);
+      background-attachment: fixed;
+    }
+
+    /* Header — Luminous Frosted Liquid Glass Banner */
+    .theme-surface {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--theme-primary) 72%, rgba(255, 255, 255, 0.42)) 0%,
+        color-mix(in srgb, var(--theme-secondary) 62%, rgba(255, 255, 255, 0.25)) 55%,
+        color-mix(in srgb, var(--theme-primary) 68%, rgba(255, 255, 255, 0.38)) 100%
+      );
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.62) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.78),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+        0 14px 36px -12px color-mix(in srgb, var(--theme-secondary) 42%, rgba(15, 23, 42, 0.14));
+    }
+
+    html.dark .theme-surface {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--theme-primary) 30%, rgba(15, 23, 42, 0.66)) 0%,
+        color-mix(in srgb, var(--theme-secondary) 20%, rgba(15, 23, 42, 0.78)) 100%
+      );
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-bottom: 1px solid color-mix(in srgb, var(--theme-primary) 30%, rgba(255, 255, 255, 0.14)) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 16px 40px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Opaque Sticky Top-Left Timetable Corner Header & Sticky Day Column */
+    .timetable-table thead th.timetable-sticky-col {
+      position: sticky !important;
+      left: 0 !important;
+      z-index: 30 !important;
+      background: color-mix(in srgb, var(--theme-primary) 78%, #FFFFFF) !important;
+      color: var(--theme-text) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html.dark .timetable-table thead th.timetable-sticky-col {
+      background: color-mix(in srgb, var(--theme-primary) 24%, #0F172A) !important;
+      color: #F8FAFC !important;
+      border-color: #334155 !important;
+    }
+    html.dark .timetable-table td.timetable-sticky-col.tt-day-weekday {
+      background-color: #0F172A !important;
+      color: #F1F5F9 !important;
+    }
+    html.dark .timetable-table td.timetable-sticky-col.tt-day-weekend {
+      background-color: #3B1D2A !important;
+      color: #FDA4AF !important;
+    }
+
+    /* Crystal Liquid Glass Cards & Panels (Light Mode) */
+    .bg-white {
+      background-color: rgba(255, 255, 255, 0.48) !important;
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      border-color: rgba(255, 255, 255, 0.82) !important;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 1px 0 0 rgba(255, 255, 255, 0.65),
+        inset 0 -1.5px 2px color-mix(in srgb, var(--theme-primary) 22%, rgba(255, 255, 255, 0.3)),
+        0 10px 30px -10px rgba(15, 23, 42, 0.1),
+        0 2px 6px -2px rgba(15, 23, 42, 0.05);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    /* Header 4 Summary Glass Tiles */
+    .bg-white\/95 {
+      background-color: rgba(255, 255, 255, 0.56) !important;
+      backdrop-filter: blur(26px) saturate(200%);
+      -webkit-backdrop-filter: blur(26px) saturate(200%);
+      border-color: rgba(255, 255, 255, 0.86) !important;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+        inset 1px 0 0 rgba(255, 255, 255, 0.65),
+        inset 0 -1.5px 2px color-mix(in srgb, var(--theme-primary) 24%, rgba(255, 255, 255, 0.3)),
+        0 12px 28px -10px rgba(15, 23, 42, 0.14);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    #header-summary-cards > div:hover {
+      transform: translateY(-3px) scale(1.01);
+      background-color: rgba(255, 255, 255, 0.74) !important;
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 1),
+        0 18px 36px -10px color-mix(in srgb, var(--theme-secondary) 38%, rgba(15, 23, 42, 0.16));
+    }
+
+    .bg-white\/85,
+    .bg-white\/80,
+    .bg-white\/75,
+    .bg-white\/55 {
+      background-color: rgba(255, 255, 255, 0.54) !important;
+      backdrop-filter: blur(18px) saturate(185%);
+      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      border-color: rgba(255, 255, 255, 0.78) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        0 6px 16px -6px rgba(15, 23, 42, 0.12);
+    }
+
+    .border-cardBorder {
+      border-color: rgba(255, 255, 255, 0.82) !important;
+    }
+
+    /* Pointer-Tracking Specular Glass Sheen on Interactive Cards */
+    .glass-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-sheen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      background: radial-gradient(
+        260px circle at var(--gx, 50%) var(--gy, 50%),
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.08) 45%,
+        transparent 72%
+      );
+      z-index: 0;
+    }
+
+    .glass-sheen:hover::after {
+      opacity: 1;
+    }
+
+    html.dark .glass-sheen::after {
+      background: radial-gradient(
+        260px circle at var(--gx, 50%) var(--gy, 50%),
+        color-mix(in srgb, var(--theme-primary) 22%, rgba(255, 255, 255, 0.14)) 0%,
+        transparent 70%
+      );
+    }
+
+    /* Crystal Liquid Glass Cards & Panels (Dark Mode) */
+    html.dark .bg-white {
+      background-color: rgba(22, 33, 52, 0.48) !important;
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border-color: color-mix(in srgb, var(--theme-primary) 22%, rgba(255, 255, 255, 0.14)) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 1px 0 0 rgba(255, 255, 255, 0.08),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+        0 14px 36px -10px rgba(0, 0, 0, 0.52);
+    }
+
+    html.dark .bg-white\/95 {
+      background-color: rgba(22, 33, 52, 0.54) !important;
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-color: color-mix(in srgb, var(--theme-primary) 26%, rgba(255, 255, 255, 0.16)) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 1px 0 0 rgba(255, 255, 255, 0.08),
+        0 14px 32px -10px rgba(0, 0, 0, 0.54);
+    }
+
+    html.dark #header-summary-cards > div:hover {
+      background-color: rgba(30, 44, 68, 0.72) !important;
+      border-color: color-mix(in srgb, var(--theme-primary) 48%, rgba(255, 255, 255, 0.22)) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+        0 18px 36px -10px color-mix(in srgb, var(--theme-primary) 24%, rgba(0, 0, 0, 0.6));
+    }
+
+    html.dark .bg-white\/85,
+    html.dark .bg-white\/80,
+    html.dark .bg-white\/75,
+    html.dark .bg-white\/55,
+    html.dark #btn-header-notif {
+      background-color: rgba(22, 33, 52, 0.56) !important;
+      color: #F1F5F9 !important;
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px -6px rgba(0, 0, 0, 0.42);
+    }
+
+    html.dark .border-cardBorder,
+    html.dark .border-slate-100,
+    html.dark .border-slate-200\/60 {
+      border-color: color-mix(in srgb, var(--theme-primary) 18%, rgba(148, 163, 184, 0.18)) !important;
+    }
+
+    /* Sticky Desktop Glass Bar & Mobile Bottom Liquid Glass Dock */
+    nav.sticky {
+      background-color: rgba(255, 255, 255, 0.46) !important;
+      backdrop-filter: blur(30px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.82) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 10px 28px -12px rgba(15, 23, 42, 0.14);
+    }
+
+    html.dark nav.sticky {
+      background-color: rgba(15, 23, 42, 0.56) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 12px 32px -10px rgba(0, 0, 0, 0.58);
+    }
+
+    .safe-bottom-nav {
+      background-color: rgba(255, 255, 255, 0.58) !important;
+      backdrop-filter: blur(30px) saturate(210%) !important;
+      -webkit-backdrop-filter: blur(30px) saturate(210%) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.9) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        0 -12px 34px -10px rgba(15, 23, 42, 0.14) !important;
+    }
+
+    html.dark .safe-bottom-nav {
+      background-color: rgba(15, 23, 42, 0.64) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 -14px 36px -8px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    /* Recessed Frosted Glass Inputs & Subtle Wells */
+    .bg-pageBg,
+    .bg-pageBg\/80,
+    .bg-pageBg\/70,
+    .bg-pageBg\/50 {
+      background-color: rgba(255, 255, 255, 0.42) !important;
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+    }
+
+    html.dark .bg-pageBg,
+    html.dark .bg-pageBg\/80,
+    html.dark .bg-pageBg\/70,
+    html.dark .bg-pageBg\/50 {
+      background-color: rgba(15, 23, 42, 0.52) !important;
+    }
+
+    .theme-soft-input,
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    select,
+    textarea {
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      box-shadow:
+        inset 0 2px 5px rgba(15, 23, 42, 0.05),
+        0 1px 0 rgba(255, 255, 255, 0.72);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .theme-soft-input {
+      background-color: color-mix(in srgb, var(--theme-soft) 50%, rgba(255, 255, 255, 0.62));
+    }
+
+    html.dark .theme-soft-input {
+      background-color: rgba(15, 23, 42, 0.56) !important;
+      border-color: rgba(148, 163, 184, 0.24) !important;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Glossy Specular Primary Buttons & FAB */
+    .theme-btn-primary,
+    #btn-submit-hw,
+    #mobile-fab-add {
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.5),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.14),
+        0 10px 24px -6px rgba(15, 23, 42, 0.26);
+    }
+
+    /* Frosted Dropdowns & Modals */
+    .task-menu-dropdown {
+      background-color: #FFFFFF !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        0 18px 40px -10px rgba(15, 23, 42, 0.22) !important;
+    }
+
+    html.dark .task-menu-dropdown {
+      background-color: #0F172A !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 20px 44px -10px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    /* High-Legibility Frosted Glass Modal Dialog Shells */
+    [role="dialog"].fixed.inset-0 > .bg-white {
+      background-color: rgba(255, 255, 255, 0.90) !important;
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border-color: rgba(255, 255, 255, 0.95) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        0 24px 60px -12px rgba(15, 23, 42, 0.35) !important;
+    }
+
+    html.dark [role="dialog"].fixed.inset-0 > .bg-white {
+      background-color: rgba(15, 23, 42, 0.90) !important;
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border-color: rgba(148, 163, 184, 0.28) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 24px 60px -12px rgba(0, 0, 0, 0.72) !important;
+    }
+
+    [role="dialog"] .bg-white .bg-white {
+      background-color: rgba(255, 255, 255, 0.95) !important;
+    }
+
+    html.dark [role="dialog"] .bg-white .bg-white {
+      background-color: rgba(30, 41, 59, 0.92) !important;
+    }
+
+    [role="dialog"] .bg-pageBg {
+      background-color: rgba(241, 245, 249, 0.88) !important;
+    }
+
+    html.dark [role="dialog"] .bg-pageBg {
+      background-color: rgba(30, 41, 59, 0.84) !important;
+    }
+
+    /* ========================================================= */
+    /* LIQUID GLASS SLIDING WAVE PILL & CLICK RIPPLE             */
+    /* ========================================================= */
+    .liquid-track {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .liquid-track > button {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .liquid-track.has-liquid-pill > .theme-pill-active,
+    .liquid-track.has-liquid-pill > .theme-mobile-active,
+    #subject-filter-bar.liquid-track.has-liquid-pill > button.ring-2 {
+      background-color: transparent !important;
+      color: var(--theme-text) !important;
+      border-color: transparent !important;
+    }
+    .liquid-track.has-liquid-pill > .theme-pill-active,
+    .liquid-track.has-liquid-pill > .theme-mobile-active {
+      box-shadow: none !important;
+    }
+
+    .liquid-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 0.8rem;
+      opacity: 0;
+      will-change: transform, width, height, filter;
+      overflow: hidden;
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--theme-primary) 86%, #ffffff) 0%,
+        color-mix(in srgb, var(--theme-secondary) 76%, rgba(255, 255, 255, 0.42)) 55%,
+        color-mix(in srgb, var(--theme-primary) 90%, #ffffff) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px) saturate(210%);
+      -webkit-backdrop-filter: blur(18px) saturate(210%);
+      box-shadow:
+        inset 0 2px 1.5px rgba(255, 255, 255, 0.88),
+        inset 0 -2px 3px color-mix(in srgb, var(--theme-secondary) 52%, transparent),
+        0 10px 24px -5px color-mix(in srgb, var(--theme-primary) 65%, rgba(15, 23, 42, 0.2));
+    }
+
+    html.dark .liquid-pill {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--theme-primary) 84%, rgba(255, 255, 255, 0.24)) 0%,
+        color-mix(in srgb, var(--theme-secondary) 72%, rgba(15, 23, 42, 0.28)) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.44);
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.56),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.28),
+        0 10px 28px -5px color-mix(in srgb, var(--theme-primary) 52%, rgba(0, 0, 0, 0.48));
+    }
+
+    .safe-bottom-nav .liquid-pill {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--theme-soft) 88%, #ffffff) 0%,
+        color-mix(in srgb, var(--theme-primary) 42%, rgba(255, 255, 255, 0.6)) 100%
+      );
+      border: 1px solid color-mix(in srgb, var(--theme-primary) 52%, rgba(255, 255, 255, 0.92));
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        0 6px 18px -4px color-mix(in srgb, var(--theme-primary) 55%, transparent);
+    }
+
+    html.dark .safe-bottom-nav .liquid-pill {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--theme-primary) 38%, rgba(30, 41, 59, 0.78)) 0%,
+        color-mix(in srgb, var(--theme-secondary) 26%, rgba(15, 23, 42, 0.82)) 100%
+      );
+      border: 1px solid color-mix(in srgb, var(--theme-primary) 52%, rgba(255, 255, 255, 0.24));
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
+        0 8px 22px -4px rgba(0, 0, 0, 0.52);
+    }
+
+    .liquid-pill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        112deg,
+        transparent 10%,
+        rgba(255, 255, 255, 0.68) 44%,
+        rgba(255, 255, 255, 0.16) 64%,
+        transparent 88%
+      );
+      transform: translateX(-130%);
+      pointer-events: none;
+    }
+
+    .liquid-pill.gliding::before {
+      animation: liquidGlassSheen 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes liquidGlassSheen {
+      0% { transform: translateX(-130%); opacity: 0.98; }
+      100% { transform: translateX(140%); opacity: 0; }
+    }
+
+    /* Liquid Wave Click Ripple */
+    .liquid-wave {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 2;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.65) 0%,
+        color-mix(in srgb, var(--theme-primary) 42%, transparent) 46%,
+        transparent 100%
+      );
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.58);
+      animation: liquidGlassWave 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes liquidGlassWave {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0.96;
+      }
+      60% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(3);
+        opacity: 0;
+      }
     }
   </style>
 </head>
@@ -424,7 +936,7 @@
       <!-- ========================================================= -->
       <!-- VIEW 1: รายการงาน (Subject Filter + Overdue + Tasks)      -->
       <!-- ========================================================= -->
-      <section id="view-list" class="tab-view space-y-5">
+      <section id="view-list" class="tab-view space-y-5 pb-36 md:pb-20">
 
         <!-- Top Subject Filter Bar -->
         <div class="bg-white rounded-[14px] border border-cardBorder p-3 sm:p-3.5 shadow-sm space-y-2">
@@ -571,7 +1083,7 @@
             </span>
           </div>
           <p class="text-xs text-muted leading-relaxed">
-            สร้างรหัสแชร์การบ้านเฉพาะรายการที่ <strong>ยังไม่ถึงกำหนดส่ง</strong> (รวมทั้งงานที่ส่งแล้วและยังไม่ส่ง) หรือวางรหัส <code class="px-1.5 py-0.5 rounded bg-pageBg font-mono font-bold text-[#14213D]">HWxxxxx</code> จากเพื่อนเพื่อนำเข้าทันที
+            สร้างรหัสแชร์การบ้านเฉพาะรายการที่ <strong>ยังไม่ถึงกำหนดส่ง</strong> (รวมทั้งงานที่ส่งแล้วและยังไม่ส่ง) หรือวางรหัส <code class="px-1.5 py-0.5 rounded bg-slate-100 text-[#14213D] border border-slate-300/70 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-600 font-mono font-bold">HWxxxxx</code> จากเพื่อนเพื่อนำเข้าทันที
           </p>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pt-1">
@@ -667,7 +1179,7 @@
                 <span>แปลงรูปตารางเรียนด้วย AI อัตโนมัติ</span>
               </h4>
               <div class="flex items-center gap-2">
-                <span id="schedule-ai-key-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]">ตรวจสอบ API Key...</span>
+                <span id="schedule-ai-key-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-700/80 text-[#14213D] dark:text-slate-200 border border-slate-300/80 dark:border-slate-600">ตรวจสอบ API Key...</span>
                 <button type="button" onclick="toggleBulkPastePanel(false)" class="text-xs font-bold text-muted hover:text-[#14213D]">ย่อ ✕</button>
               </div>
             </div>
@@ -987,7 +1499,7 @@
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <button type="button" onclick="openGradeScaleModal()" class="theme-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold border border-black/10 shadow-sm transition active:scale-95 flex items-center gap-1.5">
                   <span>⚖️ เกณฑ์ตัดเกรด</span>
-                  <span id="btn-scale-summary-tag" class="px-1.5 py-0.5 rounded bg-white/80 text-[#14213D] text-[10px]">A≥80</span>
+                  <span id="btn-scale-summary-tag" class="whitespace-nowrap px-1.5 py-0.5 rounded bg-white/80 text-[#14213D] text-[10px]">A≥80</span>
                 </button>
                 <button type="button" id="btn-delete-custom-grade-subj" onclick="deleteActiveCustomGradeSubject()" class="hidden px-3 py-2 rounded-xl border border-[#8B1230]/40 bg-[#FBE4E8]/70 hover:bg-[#FBE4E8] text-[#8B1230] text-xs font-bold transition">
                   🗑️ ลบวิชานี้
@@ -1272,7 +1784,7 @@
           <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between gap-2 border-b border-cardBorder pb-3">
               <h3 class="text-base font-bold text-[#14213D]">✨ สแกนการบ้านด้วย AI (Gemini Key)</h3>
-              <span id="gemini-key-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]">ยังไม่ใส่ Key</span>
+              <span id="gemini-key-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-700/80 text-[#14213D] dark:text-slate-200 border border-slate-300/80 dark:border-slate-600">ยังไม่ใส่ Key</span>
             </div>
 
             <!-- How to get key & how to use -->
@@ -1317,7 +1829,7 @@
             <div class="bg-white rounded-[14px] border border-cardBorder p-5 shadow-sm space-y-3.5">
               <div class="flex items-center justify-between border-b border-cardBorder pb-3">
                 <h3 class="text-base font-bold text-[#14213D]">🔔 การแจ้งเตือนกำหนดส่งงาน</h3>
-                <span id="prof-sw-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]">ตรวจสอบระบบ...</span>
+                <span id="prof-sw-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-700/80 text-[#14213D] dark:text-slate-200 border border-slate-300/80 dark:border-slate-600">ตรวจสอบระบบ...</span>
               </div>
 
               <!-- Notification Toggle Switch with Required Explicit Note -->
@@ -1490,7 +2002,7 @@
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <h3 class="text-base sm:text-lg font-bold text-[#14213D]">ผู้ใช้งานที่ออนไลน์ตอนนี้</h3>
         </div>
-        <button type="button" onclick="closeOnlineUsersModal()" class="w-8 h-8 rounded-lg bg-pageBg text-muted hover:text-[#14213D] font-bold">✕</button>
+        <button type="button" onclick="closeOnlineUsersModal()" class="w-8 h-8 rounded-lg bg-pageBg text-[#14213D] dark:text-slate-200 border border-slate-300/60 dark:border-slate-600/60 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 font-bold transition">✕</button>
       </div>
 
       <div class="rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-500/30 p-3.5 flex items-center justify-between">
@@ -1546,7 +2058,7 @@
     <div class="bg-white rounded-2xl border border-cardBorder max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <h3 class="text-lg font-bold text-[#14213D]">📲 ติดตั้ง Homework List ลงมือถือ / แท็บเล็ต</h3>
-        <button onclick="closeInstallModal()" class="w-8 h-8 rounded-lg bg-pageBg text-muted hover:text-[#14213D] font-bold">✕</button>
+        <button onclick="closeInstallModal()" class="w-8 h-8 rounded-lg bg-pageBg text-[#14213D] dark:text-slate-200 border border-slate-300/60 dark:border-slate-600/60 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 font-bold transition">✕</button>
       </div>
 
       <p class="text-xs sm:text-sm text-muted">
@@ -1594,7 +2106,7 @@
     <div class="bg-white rounded-2xl border border-cardBorder max-w-md w-full p-5 shadow-xl space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-cardBorder pb-2.5">
         <h3 id="hw-import-modal-title" class="text-base font-bold text-[#14213D]">นำเข้าการบ้านจากรหัสแชร์</h3>
-        <button type="button" onclick="closeHwImportModal()" class="w-8 h-8 rounded-lg bg-pageBg text-muted hover:text-[#14213D] font-bold">✕</button>
+        <button type="button" onclick="closeHwImportModal()" class="w-8 h-8 rounded-lg bg-pageBg text-[#14213D] dark:text-slate-200 border border-slate-300/60 dark:border-slate-600/60 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 font-bold transition">✕</button>
       </div>
       <p id="hw-import-modal-desc" class="text-xs sm:text-sm text-muted leading-relaxed"></p>
       <div id="hw-import-preview-list" class="space-y-2 overflow-y-auto max-h-56 pr-1"></div>
@@ -1652,13 +2164,13 @@
     <div class="bg-white rounded-2xl border border-cardBorder max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <h3 class="text-lg font-bold text-[#14213D]">🔔 ตั้งค่าและการทดสอบแจ้งเตือน</h3>
-        <button onclick="closeNotifSettingsModal()" class="w-8 h-8 rounded-lg bg-pageBg text-muted hover:text-[#14213D] font-bold">✕</button>
+        <button onclick="closeNotifSettingsModal()" class="w-8 h-8 rounded-lg bg-pageBg text-[#14213D] dark:text-slate-200 border border-slate-300/60 dark:border-slate-600/60 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 font-bold transition">✕</button>
       </div>
 
       <div class="rounded-xl bg-pageBg border border-cardBorder p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs sm:text-sm font-bold text-[#14213D]">สิทธิ์แจ้งเตือนบนอุปกรณ์ (Mobile SW)</span>
-          <span id="notif-perm-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]">กำลังตรวจสอบ...</span>
+          <span id="notif-perm-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-700/80 text-[#14213D] dark:text-slate-200 border border-slate-300/80 dark:border-slate-600">กำลังตรวจสอบ...</span>
         </div>
         <button id="btn-req-notif-perm" onclick="requestSystemNotifPermission()" class="w-full py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs sm:text-sm font-bold transition active:scale-95">
           อนุญาตการแจ้งเตือนบนอุปกรณ์
@@ -1712,7 +2224,7 @@
     <div class="bg-white rounded-2xl border border-cardBorder max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <h3 class="text-base sm:text-lg font-bold text-[#14213D]">🛠️ แจ้งปัญหาให้ Admin</h3>
-        <button type="button" onclick="closeReportAdminModal()" class="w-8 h-8 rounded-lg bg-pageBg text-muted hover:text-[#14213D] font-bold">✕</button>
+        <button type="button" onclick="closeReportAdminModal()" class="w-8 h-8 rounded-lg bg-pageBg text-[#14213D] dark:text-slate-200 border border-slate-300/60 dark:border-slate-600/60 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 font-bold transition">✕</button>
       </div>
 
       <div class="rounded-xl bg-[#DCFCE7] border border-teal-600/30 p-3 text-xs font-bold text-[#166534]">
@@ -1748,7 +2260,7 @@
           <h3 class="text-base sm:text-lg font-bold text-[#14213D]">⚖️ เกณฑ์ตัดเกรดของวิชานี้</h3>
           <p id="scale-modal-subj-label" class="text-xs text-muted mt-0.5">ปรับคะแนนขั้นต่ำของแต่ละเกรด (A ถึง D)</p>
         </div>
-        <button type="button" onclick="closeGradeScaleModal()" class="w-8 h-8 rounded-lg bg-pageBg text-muted hover:text-[#14213D] font-bold">✕</button>
+        <button type="button" onclick="closeGradeScaleModal()" class="w-8 h-8 rounded-lg bg-pageBg text-[#14213D] dark:text-slate-200 border border-slate-300/60 dark:border-slate-600/60 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 font-bold transition">✕</button>
       </div>
 
       <!-- Quick Scale Presets -->
@@ -1767,34 +2279,37 @@
       </div>
 
       <!-- Individual Grade Threshold Inputs -->
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-pageBg border border-cardBorder">
-          <span class="font-bold text-sm text-emerald-700 dark:text-emerald-400">เกรด A (4.0) ≥</span>
-          <input type="number" id="scale-inp-A" step="0.5" min="0" max="100" class="w-20 h-9 px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-sm text-[#14213D]" />
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <div class="flex items-center justify-between gap-1.5 p-2 sm:p-2.5 rounded-xl bg-pageBg border border-cardBorder">
+          <span class="font-bold text-xs sm:text-sm whitespace-nowrap text-emerald-700 dark:text-emerald-400">เกรด A (4.0) ≥</span>
+          <input type="number" id="scale-inp-A" step="0.5" min="0" max="100" class="w-14 sm:w-20 h-9 px-1.5 sm:px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-xs sm:text-sm text-[#14213D]" />
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-pageBg border border-cardBorder">
-          <span class="font-bold text-sm text-teal-700 dark:text-teal-400">เกรด B+ (3.5) ≥</span>
-          <input type="number" id="scale-inp-Bp" step="0.5" min="0" max="100" class="w-20 h-9 px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-sm text-[#14213D]" />
+        <div class="flex items-center justify-between gap-1.5 p-2 sm:p-2.5 rounded-xl bg-pageBg border border-cardBorder">
+          <span class="font-bold text-xs sm:text-sm whitespace-nowrap text-teal-700 dark:text-teal-400">เกรด B+ (3.5) ≥</span>
+          <input type="number" id="scale-inp-Bp" step="0.5" min="0" max="100" class="w-14 sm:w-20 h-9 px-1.5 sm:px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-xs sm:text-sm text-[#14213D]" />
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-pageBg border border-cardBorder">
-          <span class="font-bold text-sm text-blue-700 dark:text-blue-400">เกรด B (3.0) ≥</span>
-          <input type="number" id="scale-inp-B" step="0.5" min="0" max="100" class="w-20 h-9 px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-sm text-[#14213D]" />
+        <div class="flex items-center justify-between gap-1.5 p-2 sm:p-2.5 rounded-xl bg-pageBg border border-cardBorder">
+          <span class="font-bold text-xs sm:text-sm whitespace-nowrap text-blue-700 dark:text-blue-400">เกรด B (3.0) ≥</span>
+          <input type="number" id="scale-inp-B" step="0.5" min="0" max="100" class="w-14 sm:w-20 h-9 px-1.5 sm:px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-xs sm:text-sm text-[#14213D]" />
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-pageBg border border-cardBorder">
-          <span class="font-bold text-sm text-indigo-700 dark:text-indigo-400">เกรด C+ (2.5) ≥</span>
-          <input type="number" id="scale-inp-Cp" step="0.5" min="0" max="100" class="w-20 h-9 px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-sm text-[#14213D]" />
+        <div class="flex items-center justify-between gap-1.5 p-2 sm:p-2.5 rounded-xl bg-pageBg border border-cardBorder">
+          <span class="font-bold text-xs sm:text-sm whitespace-nowrap text-indigo-700 dark:text-indigo-400">เกรด C+ (2.5) ≥</span>
+          <input type="number" id="scale-inp-Cp" step="0.5" min="0" max="100" class="w-14 sm:w-20 h-9 px-1.5 sm:px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-xs sm:text-sm text-[#14213D]" />
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-pageBg border border-cardBorder">
-          <span class="font-bold text-sm text-amber-700 dark:text-amber-400">เกรด C (2.0) ≥</span>
-          <input type="number" id="scale-inp-C" step="0.5" min="0" max="100" class="w-20 h-9 px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-sm text-[#14213D]" />
+        <div class="flex items-center justify-between gap-1.5 p-2 sm:p-2.5 rounded-xl bg-pageBg border border-cardBorder">
+          <span class="font-bold text-xs sm:text-sm whitespace-nowrap text-amber-700 dark:text-amber-400">เกรด C (2.0) ≥</span>
+          <input type="number" id="scale-inp-C" step="0.5" min="0" max="100" class="w-14 sm:w-20 h-9 px-1.5 sm:px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-xs sm:text-sm text-[#14213D]" />
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-pageBg border border-cardBorder">
-          <span class="font-bold text-sm text-orange-700 dark:text-orange-400">เกรด D+ (1.5) ≥</span>
-          <input type="number" id="scale-inp-Dp" step="0.5" min="0" max="100" class="w-20 h-9 px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-sm text-[#14213D]" />
+        <div class="flex items-center justify-between gap-1.5 p-2 sm:p-2.5 rounded-xl bg-pageBg border border-cardBorder">
+          <span class="font-bold text-xs sm:text-sm whitespace-nowrap text-orange-700 dark:text-orange-400">เกรด D+ (1.5) ≥</span>
+          <input type="number" id="scale-inp-Dp" step="0.5" min="0" max="100" class="w-14 sm:w-20 h-9 px-1.5 sm:px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-xs sm:text-sm text-[#14213D]" />
         </div>
-        <div class="col-span-2 flex items-center justify-between p-2.5 rounded-xl bg-pageBg border border-cardBorder">
-          <span class="font-bold text-sm text-rose-700 dark:text-rose-400">เกรด D (1.0) ≥ (ต่ำกว่านี้ติด F)</span>
-          <input type="number" id="scale-inp-D" step="0.5" min="0" max="100" class="w-20 h-9 px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-sm text-[#14213D]" />
+        <div class="col-span-2 flex items-center justify-between gap-2 p-2.5 rounded-xl bg-pageBg border border-cardBorder">
+          <div class="flex flex-wrap items-baseline gap-1.5">
+            <span class="font-bold text-xs sm:text-sm whitespace-nowrap text-rose-700 dark:text-rose-400">เกรด D (1.0) ≥</span>
+            <span class="text-[11px] font-semibold text-muted whitespace-nowrap">(ต่ำกว่านี้ติด F)</span>
+          </div>
+          <input type="number" id="scale-inp-D" step="0.5" min="0" max="100" class="w-16 sm:w-20 h-9 px-2 rounded-lg bg-white border border-cardBorder text-center font-bold text-xs sm:text-sm text-[#14213D]" />
         </div>
       </div>
 
@@ -1814,7 +2329,7 @@
     <div class="bg-white rounded-2xl border border-cardBorder max-w-sm w-full p-5 sm:p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-cardBorder pb-3">
         <h3 class="text-base sm:text-lg font-bold text-[#14213D]">➕ เพิ่มวิชาคำนวณเกรดเอง</h3>
-        <button type="button" onclick="closeAddCustomGradeSubjectModal()" class="w-8 h-8 rounded-lg bg-pageBg text-muted hover:text-[#14213D] font-bold">✕</button>
+        <button type="button" onclick="closeAddCustomGradeSubjectModal()" class="w-8 h-8 rounded-lg bg-pageBg text-[#14213D] dark:text-slate-200 border border-slate-300/60 dark:border-slate-600/60 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 font-bold transition">✕</button>
       </div>
 
       <form onsubmit="handleAddCustomGradeSubject(event)" class="space-y-3">
@@ -1851,7 +2366,7 @@
             <p class="text-[11px] text-muted">อัปโหลดรูปแชต LINE / Teams / กระดาน หรือกด Ctrl+V วางรูปได้ทันที</p>
           </div>
         </div>
-        <button type="button" onclick="closeAiHomeworkScannerModal()" class="w-8 h-8 rounded-lg bg-pageBg text-muted hover:text-[#14213D] font-bold">✕</button>
+        <button type="button" onclick="closeAiHomeworkScannerModal()" class="w-8 h-8 rounded-lg bg-pageBg text-[#14213D] dark:text-slate-200 border border-slate-300/60 dark:border-slate-600/60 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 font-bold transition">✕</button>
       </div>
 
       <div class="overflow-y-auto flex-1 space-y-4 pr-1">
@@ -1911,8 +2426,10 @@
   </div>
 
   <!-- Custom Toast Notification -->
-  <div id="toast-box" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#14213D] text-white text-xs sm:text-sm font-semibold shadow-lg border border-slate-600 transition-all text-center max-w-[90vw]">
-    แจ้งเตือน
+  <div class="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3.75rem)] md:top-[4.5rem] md:right-5 md:left-auto z-[60] px-4 md:px-0 flex justify-center md:justify-end pointer-events-none">
+    <div id="toast-box" class="hidden px-4 py-2.5 rounded-xl bg-[#14213D]/95 dark:bg-slate-800/95 backdrop-blur-md text-white text-xs sm:text-sm font-semibold shadow-xl border border-slate-600/80 transition-all text-center max-w-[90vw] md:max-w-sm">
+      แจ้งเตือน
+    </div>
   </div>
 
   <script>
@@ -1928,7 +2445,7 @@
           const badge = document.getElementById('prof-sw-badge');
           if (badge) {
             badge.textContent = 'SW พร้อมทำงาน ✓';
-            badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534]';
+            badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534] dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-300/70 dark:border-emerald-700/60';
           }
         } catch (err) {
           const badge = document.getElementById('prof-sw-badge');
@@ -2307,7 +2824,7 @@
             }
 
             clonedDoc.querySelectorAll('.timetable-sticky-col').forEach((el) => {
-              el.style.position = 'static';
+              el.style.setProperty('position', 'static', 'important');
             });
           }
         });
@@ -2576,6 +3093,7 @@
 
     function closeAllTaskActionMenus() {
       document.querySelectorAll('.task-menu-dropdown').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.menu-open-elevate').forEach(el => el.classList.remove('menu-open-elevate'));
       document.querySelectorAll('.task-menu-trigger').forEach(btn => {
         btn.classList.remove('theme-pill-active', 'border-black/20', 'shadow-sm');
         btn.classList.add('bg-pageBg', 'border-cardBorder', 'text-[#14213D]');
@@ -2590,6 +3108,12 @@
       closeAllTaskActionMenus();
       if (isHidden) {
         dropdown.classList.remove('hidden');
+        const card = button.closest('.task-card');
+        if (card) card.classList.add('menu-open-elevate');
+        const listWrap = button.closest('#list-overdue, #list-urgent, #list-later, #list-pending');
+        if (listWrap) listWrap.classList.add('menu-open-elevate');
+        const section = button.closest('#section-overdue, #section-urgent, #section-later, #section-pending');
+        if (section) section.classList.add('menu-open-elevate');
         button.classList.remove('bg-pageBg', 'border-cardBorder', 'text-[#14213D]');
         button.classList.add('theme-pill-active', 'border-black/20', 'shadow-sm');
         button.setAttribute('aria-expanded', 'true');
@@ -2771,6 +3295,7 @@
     // 6. Navigation, Subject Filter, Category Tags & Form Controls
     // =========================================================================
     function switchTab(tabName) {
+      closeAllTaskActionMenus();
       currentTab = tabName;
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       const targetView = document.getElementById(`view-${tabName}`);
@@ -2802,10 +3327,14 @@
       }
 
       const fab = document.getElementById('mobile-fab-add');
-      if (tabName === 'list') {
-        fab.classList.remove('hidden');
-      } else {
-        fab.classList.add('hidden');
+      const formContainer = document.getElementById('add-form-container');
+      if (fab) {
+        const isMobileFormOpen = window.innerWidth < 768 && formContainer && !formContainer.classList.contains('hidden');
+        if (tabName === 'list' && !isMobileFormOpen) {
+          fab.classList.remove('hidden');
+        } else {
+          fab.classList.add('hidden');
+        }
       }
 
       if (tabName === 'sync') {
@@ -2918,7 +3447,9 @@
         }
       }
 
+      const existingPill = bar.querySelector(':scope > .liquid-pill');
       bar.innerHTML = html;
+      if (existingPill) bar.prepend(existingPill);
     }
 
     function renderCategoryPills() {
@@ -2942,11 +3473,14 @@
 
     function toggleMobileForm(show) {
       const container = document.getElementById('add-form-container');
+      const fab = document.getElementById('mobile-fab-add');
       if (show) {
         container.classList.remove('hidden');
+        if (fab) fab.classList.add('hidden');
         container.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else {
         container.classList.add('hidden');
+        if (fab && currentTab === 'list') fab.classList.remove('hidden');
       }
     }
 
@@ -3146,7 +3680,11 @@
       editingTaskId = id;
       switchTab('list');
       const container = document.getElementById('add-form-container');
-      container.classList.remove('hidden');
+      if (window.innerWidth < 768) {
+        toggleMobileForm(true);
+      } else {
+        container.classList.remove('hidden');
+      }
 
       document.getElementById('form-mode-title').innerHTML = `
         <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
@@ -3201,6 +3739,7 @@
       btnSubmit.classList.add('bg-[#0F766E]', 'hover:bg-teal-800');
       btnSubmit.classList.remove('bg-blue-700', 'hover:bg-blue-800');
       document.getElementById('btn-cancel-edit').classList.add('hidden');
+      if (window.innerWidth < 768) toggleMobileForm(false);
       onSubjectChange();
     }
 
@@ -4148,7 +4687,7 @@
           </button>`;
 
       return `
-        <div class="bg-white rounded-[14px] border ${borderStyle} p-3.5 sm:p-4 shadow-sm flex flex-col lg:flex-row lg:items-center gap-3.5 transition hover:shadow-md">
+        <div class="task-card overflow-visible bg-white rounded-[14px] border ${borderStyle} p-3.5 sm:p-4 shadow-sm flex flex-col lg:flex-row lg:items-center gap-3.5 transition hover:shadow-md">
           <div class="flex items-start gap-3.5 flex-1 min-w-0">
             <div class="w-24 sm:w-32 shrink-0 rounded-xl py-2.5 px-2 text-center flex flex-col justify-center" style="background:${tileBg}; color:${tileFg};">
               <div class="${tileTitleClass}">${getTileLabel(days)}</div>
@@ -4188,7 +4727,7 @@
                   <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
                 </svg>
               </button>
-              <div class="task-menu-dropdown hidden absolute right-0 mt-1.5 w-36 origin-top-right rounded-xl bg-white border-2 z-30 overflow-hidden py-1">
+              <div class="task-menu-dropdown hidden absolute right-0 mt-1.5 w-36 origin-top-right rounded-xl bg-white border-2 z-50 overflow-hidden py-1">
                 <button
                   type="button"
                   data-action="calendar"
@@ -4225,6 +4764,7 @@
     }
 
     function renderAll() {
+      closeAllTaskActionMenus();
       const today = getTodayDate();
       document.getElementById('header-date-text').textContent = formatThaiFull(today);
 
@@ -4615,11 +5155,11 @@
       if (perm === 'granted') {
         if (permBadge) {
           permBadge.textContent = 'อนุญาตแล้ว ✓';
-          permBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534]';
+          permBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534] dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-300/70 dark:border-emerald-700/60';
         }
         if (reqBtn) {
           reqBtn.textContent = '✓ เปิดสิทธิ์แจ้งเตือนบนอุปกรณ์เรียบร้อย';
-          reqBtn.className = 'w-full py-2 rounded-xl bg-slate-200 text-[#14213D] text-xs sm:text-sm font-bold';
+          reqBtn.className = 'w-full py-2 rounded-xl bg-slate-200 dark:bg-slate-700/80 text-[#14213D] dark:text-slate-200 border border-slate-300/80 dark:border-slate-600 text-xs sm:text-sm font-bold';
         }
       } else if (perm === 'denied') {
         if (permBadge) {
@@ -5952,7 +6492,7 @@
           <div class="rounded-xl border ${cardStyle} p-3 text-center space-y-1">
             <div class="flex items-center justify-center gap-1.5">
               <span class="text-base font-bold ${lvl.colorClass}">${lvl.label}</span>
-              <span class="text-[10px] font-bold text-muted">(≥${minReq})</span>
+              <span class="text-[10px] font-bold text-muted whitespace-nowrap">(≥${minReq})</span>
             </div>
             ${statusHtml}
           </div>
@@ -6252,10 +6792,10 @@
       if (badge) {
         if (hasKey) {
           badge.textContent = 'ใส่ Key แล้ว ✓';
-          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534]';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534] dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-300/70 dark:border-emerald-700/60';
         } else {
           badge.textContent = 'ยังไม่ใส่ Key';
-          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-[#14213D]';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-700/80 text-[#14213D] dark:text-slate-200 border border-slate-300/80 dark:border-slate-600';
         }
       }
       if (removeBtn) {
@@ -6273,10 +6813,10 @@
       if (schedKeyBadge) {
         if (hasKey) {
           schedKeyBadge.textContent = 'AI พร้อมใช้งาน ✓';
-          schedKeyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534]';
+          schedKeyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534] dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-300/70 dark:border-emerald-700/60';
         } else {
           schedKeyBadge.textContent = 'ยังไม่ใส่ API Key';
-          schedKeyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] text-[#92400E]';
+          schedKeyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] text-[#92400E] dark:bg-amber-900/60 dark:text-amber-200 border border-amber-300/70 dark:border-amber-700/60';
         }
       }
     }
@@ -7166,6 +7706,225 @@ ${courseCatalog || '- ยังไม่มีรายวิชาในระ�
         }
       }
     });
+  </script>
+
+  <!-- ========================================================= -->
+  <!-- LIQUID GLASS V2 MOTION ENGINE (Wave Pill + Sheen + Ripple)-->
+  <!-- ========================================================= -->
+  <script>
+    (function initLiquidGlassV2() {
+      const TRACK_CONFIGS = [
+        { getContainer: () => document.querySelector('.tab-btn-desktop')?.parentElement || null, activeSelector: '.theme-pill-active' },
+        { getContainer: () => document.querySelector('.tab-btn-mobile')?.parentElement || null, activeSelector: '.theme-mobile-active' },
+        { getContainer: () => document.querySelector('#subject-filter-bar'), activeSelector: '.theme-pill-active, .ring-2' }
+      ];
+
+      function ensurePill(container) {
+        container.classList.add('liquid-track', 'has-liquid-pill');
+        let pill = container.querySelector(':scope > .liquid-pill');
+        if (!pill) {
+          pill = document.createElement('span');
+          pill.className = 'liquid-pill';
+          pill.setAttribute('aria-hidden', 'true');
+          container.prepend(pill);
+        }
+        return pill;
+      }
+
+      function movePill(container, activeSelector, animate) {
+        if (!container) return;
+        const pill = ensurePill(container);
+        const scopedSelector = activeSelector
+          .split(',')
+          .map(s => `:scope > ${s.trim()}`)
+          .join(', ');
+        const activeEl = container.querySelector(scopedSelector);
+        const cRect = container.getBoundingClientRect();
+
+        if (!activeEl || cRect.width === 0 || cRect.height === 0) {
+          pill.style.opacity = '0';
+          return;
+        }
+
+        const aRect = activeEl.getBoundingClientRect();
+        const next = {
+          left: aRect.left - cRect.left + container.scrollLeft,
+          top: aRect.top - cRect.top + container.scrollTop,
+          width: aRect.width,
+          height: aRect.height
+        };
+
+        const prev = container._liquidState;
+        container._liquidState = next;
+
+        if (pill._anim) {
+          pill._anim.cancel();
+          pill._anim = null;
+        }
+
+        const applyFinal = () => {
+          pill.style.opacity = '1';
+          pill.style.transform = `translate3d(${next.left}px, ${next.top}px, 0)`;
+          pill.style.width = `${next.width}px`;
+          pill.style.height = `${next.height}px`;
+        };
+
+        const moved = prev && (
+          Math.abs(prev.left - next.left) > 1.5 ||
+          Math.abs(prev.top - next.top) > 1.5 ||
+          Math.abs(prev.width - next.width) > 1.5
+        );
+
+        if (!animate || !moved || !pill.animate) {
+          applyFinal();
+          return;
+        }
+
+        const dx = next.left - prev.left;
+        const dy = next.top - prev.top;
+        const isVertical = Math.abs(dy) > Math.abs(dx);
+        const midLeft = prev.left + dx * 0.4;
+        const midTop = prev.top + dy * 0.4;
+        const stretchX = isVertical ? 0.9 : Math.min(1.32, 1 + Math.abs(dx) / Math.max(105, next.width * 1.8));
+        const stretchY = isVertical ? Math.min(1.32, 1 + Math.abs(dy) / Math.max(65, next.height * 1.6)) : 0.85;
+        const midWidth = isVertical ? next.width : Math.max(prev.width, next.width) * stretchX;
+        const midHeight = isVertical ? Math.max(prev.height, next.height) * stretchY : next.height;
+
+        pill.classList.remove('gliding');
+        void pill.offsetWidth;
+        pill.classList.add('gliding');
+
+        pill.style.opacity = '1';
+        pill._anim = pill.animate(
+          [
+            {
+              transform: `translate3d(${prev.left}px, ${prev.top}px, 0) scale(1, 1)`,
+              width: `${prev.width}px`,
+              height: `${prev.height}px`,
+              filter: 'brightness(1)'
+            },
+            {
+              offset: 0.35,
+              transform: `translate3d(${midLeft}px, ${midTop}px, 0) scale(${isVertical ? 0.92 : 1.07}, ${isVertical ? 1.07 : 0.86})`,
+              width: `${midWidth}px`,
+              height: `${midHeight}px`,
+              filter: 'brightness(1.22)'
+            },
+            {
+              offset: 0.74,
+              transform: `translate3d(${next.left + dx * 0.03}px, ${next.top + dy * 0.03}px, 0) scale(${isVertical ? 1.04 : 0.96}, ${isVertical ? 0.95 : 1.05})`,
+              width: `${next.width}px`,
+              height: `${next.height}px`,
+              filter: 'brightness(1.06)'
+            },
+            {
+              transform: `translate3d(${next.left}px, ${next.top}px, 0) scale(1, 1)`,
+              width: `${next.width}px`,
+              height: `${next.height}px`,
+              filter: 'brightness(1)'
+            }
+          ],
+          {
+            duration: 480,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+          }
+        );
+
+        pill._anim.onfinish = () => {
+          applyFinal();
+          if (pill._anim) {
+            pill._anim.cancel();
+            pill._anim = null;
+          }
+        };
+      }
+
+      function syncAll(animate) {
+        TRACK_CONFIGS.forEach(({ getContainer, activeSelector }) => {
+          const container = getContainer();
+          if (container) movePill(container, activeSelector, animate);
+        });
+      }
+
+      function attachObservers() {
+        TRACK_CONFIGS.forEach(({ getContainer, activeSelector }) => {
+          const container = getContainer();
+          if (!container || container._liquidObserved) return;
+          container._liquidObserved = true;
+          ensurePill(container);
+
+          let scheduled = false;
+          const scheduleMove = () => {
+            if (scheduled) return;
+            scheduled = true;
+            requestAnimationFrame(() => {
+              scheduled = false;
+              movePill(container, activeSelector, true);
+            });
+          };
+
+          const obs = new MutationObserver((mutations) => {
+            const relevant = mutations.some(m =>
+              !(m.target && m.target.classList && m.target.classList.contains('liquid-pill')) &&
+              !(m.target && m.target.classList && m.target.classList.contains('liquid-wave'))
+            );
+            if (relevant) scheduleMove();
+          });
+
+          obs.observe(container, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class']
+          });
+        });
+
+        // Tag summary cards for pointer-tracking specular sheen
+        document.querySelectorAll('#header-summary-cards > div').forEach(el => {
+          el.classList.add('glass-sheen');
+        });
+      }
+
+      // Pointer-Tracking Specular Reflection on Glass Cards
+      document.addEventListener('pointermove', (e) => {
+        const card = e.target.closest('.glass-sheen');
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--gx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--gy', `${e.clientY - r.top}px`);
+      }, { passive: true });
+
+      // Click Liquid Wave Ripple
+      document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn || btn.disabled) return;
+        const rect = btn.getBoundingClientRect();
+        if (rect.width < 24 || rect.height < 20) return;
+
+        const pos = getComputedStyle(btn).position;
+        if (pos === 'static') btn.style.position = 'relative';
+        if (getComputedStyle(btn).overflow === 'visible') btn.style.overflow = 'hidden';
+
+        const size = Math.max(rect.width, rect.height) * 0.95;
+        const wave = document.createElement('span');
+        wave.className = 'liquid-wave';
+        wave.style.width = `${size}px`;
+        wave.style.height = `${size}px`;
+        wave.style.left = `${e.clientX - rect.left}px`;
+        wave.style.top = `${e.clientY - rect.top}px`;
+        btn.appendChild(wave);
+        wave.addEventListener('animationend', () => wave.remove(), { once: true });
+      });
+
+      window.addEventListener('resize', () => syncAll(false));
+      window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+          attachObservers();
+          syncAll(false);
+        }, 80);
+      });
+    })();
   </script>
 </body>
 </html>
