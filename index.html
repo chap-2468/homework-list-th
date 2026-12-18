@@ -4697,7 +4697,7 @@
           <div class="flex items-start gap-3.5 flex-1 min-w-0">
             <div class="w-24 sm:w-32 shrink-0 rounded-xl py-2.5 px-2 text-center flex flex-col justify-center" style="background:${tileBg}; color:${tileFg};">
               <div class="${tileTitleClass}">${getTileLabel(days)}</div>
-              <div class="text-[11px] sm:text-xs font-semibold mt-0.5 opacity-90">${formatThaiShort(item.due)}</div>
+              ${days !== null ? `<div class="text-[11px] sm:text-xs font-semibold mt-0.5 opacity-90">${formatThaiShort(item.due)}</div>` : ''}
             </div>
 
             <div class="flex-1 min-w-0">
