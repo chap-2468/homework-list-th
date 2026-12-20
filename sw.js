@@ -1,4 +1,4 @@
-const CACHE_NAME = 'homework-list-cache-v31';
+const CACHE_NAME = 'homework-list-cache-v34';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

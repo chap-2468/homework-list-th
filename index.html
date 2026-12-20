@@ -112,6 +112,11 @@
     .theme-btn-primary:hover {
       background-color: var(--theme-secondary);
     }
+    html.dark .theme-btn-primary {
+      background-color: color-mix(in srgb, var(--theme-primary) 32%, #1E293B) !important;
+      color: #F8FAFC !important;
+      border-color: color-mix(in srgb, var(--theme-primary) 50%, rgba(255, 255, 255, 0.2)) !important;
+    }
     .theme-pill-active {
       background-color: var(--theme-primary) !important;
       color: var(--theme-text) !important;
@@ -1045,7 +1050,7 @@
               <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
               <span>งานถัดไป (มากกว่า 7 วัน)</span>
             </h3>
-            <span id="count-later-label" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#EEF0F6] text-[#14213D]">0 งาน</span>
+            <span id="count-later-label" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#EEF0F6] dark:bg-slate-700/85 text-[#14213D] dark:text-slate-100 border border-slate-300/60 dark:border-slate-500/50">0 งาน</span>
           </div>
           <div id="list-later" class="space-y-3"></div>
         </div>
@@ -1490,7 +1495,7 @@
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <button type="button" onclick="openGradeScaleModal()" class="theme-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold border border-black/10 shadow-sm transition active:scale-95 flex items-center gap-1.5">
                   <span>⚖️ เกณฑ์ตัดเกรด</span>
-                  <span id="btn-scale-summary-tag" class="whitespace-nowrap px-1.5 py-0.5 rounded bg-white/80 text-[#14213D] text-[10px]">A≥80</span>
+                  <span id="btn-scale-summary-tag" class="whitespace-nowrap px-1.5 py-0.5 rounded bg-white/90 dark:bg-slate-900/75 text-[#14213D] dark:text-white border border-black/10 dark:border-white/20 text-[10px]">A≥80</span>
                 </button>
                 <button type="button" id="btn-delete-custom-grade-subj" onclick="deleteActiveCustomGradeSubject()" class="hidden px-3 py-2 rounded-xl border border-[#8B1230]/40 bg-[#FBE4E8]/70 hover:bg-[#FBE4E8] text-[#8B1230] text-xs font-bold transition">
                   🗑️ ลบวิชานี้
@@ -2417,7 +2422,7 @@
   </div>
 
   <!-- Custom Toast Notification -->
-  <div class="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3.75rem)] md:top-[4.5rem] md:right-5 md:left-auto z-[60] px-4 md:px-0 flex justify-center md:justify-end pointer-events-none">
+  <div class="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-6 md:right-6 md:left-auto z-[60] px-4 md:px-0 flex justify-center md:justify-end pointer-events-none">
     <div id="toast-box" class="hidden px-4 py-2.5 rounded-xl bg-[#14213D]/95 dark:bg-slate-800/95 backdrop-blur-md text-white text-xs sm:text-sm font-semibold shadow-xl border border-slate-600/80 transition-all text-center max-w-[90vw] md:max-w-sm">
       แจ้งเตือน
     </div>
@@ -2800,6 +2805,49 @@
             clonedDoc.documentElement.classList.remove('dark');
             Object.entries(themeVars).forEach(([k, v]) => {
               clonedDoc.documentElement.style.setProperty(k, v);
+            });
+
+            // html2canvas 1.4.1 cannot parse color-mix() / color(srgb ...); override with plain hex/rgba for export
+            const exportStyle = clonedDoc.createElement('style');
+            exportStyle.textContent = `
+              body, body::before {
+                background: #ffffff !important;
+                background-image: none !important;
+              }
+              .theme-surface {
+                background: ${themeVars['--theme-primary']} !important;
+                background-image: none !important;
+                color: ${themeVars['--theme-text']} !important;
+                border-color: rgba(15, 23, 42, 0.14) !important;
+                box-shadow: none !important;
+              }
+              .timetable-table thead th.timetable-sticky-col {
+                position: static !important;
+                background: ${themeVars['--theme-primary']} !important;
+                color: ${themeVars['--theme-text']} !important;
+              }
+              .bg-white, .bg-white\\/95, .bg-white\\/85, .bg-white\\/80, .bg-white\\/75, .bg-white\\/55 {
+                background: #ffffff !important;
+                box-shadow: none !important;
+                border-color: #E1E4EC !important;
+              }
+              nav.sticky, .safe-bottom-nav, .liquid-pill, .liquid-wave {
+                display: none !important;
+              }
+              #schedule-capture-area, #schedule-capture-area * {
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+              }
+            `;
+            clonedDoc.head.appendChild(exportStyle);
+
+            // Also neutralize any color-mix / color() remaining in inline styles
+            clonedDoc.querySelectorAll('[style*="color-mix"]').forEach((el) => {
+              el.style.background = '';
+              el.style.backgroundImage = 'none';
+              el.style.borderColor = '';
+              el.style.boxShadow = 'none';
             });
 
             const clonedGrid = clonedDoc.getElementById('weekly-timetable-grid');
@@ -3202,6 +3250,8 @@
         historyItems: JSON.parse(JSON.stringify(prevHistory))
       };
 
+      const toastEl = document.getElementById('toast-box');
+      if (toastEl) toastEl.classList.add('hidden');
       const bar = document.getElementById('undo-snackbar');
       const msgEl = document.getElementById('undo-message');
       const progEl = document.getElementById('undo-progress-bar');
@@ -3221,6 +3271,8 @@
     }
 
     function hideUndoSnackbar() {
+      const toastEl = document.getElementById('toast-box');
+      if (toastEl) toastEl.classList.add('hidden');
       const bar = document.getElementById('undo-snackbar');
       if (bar) bar.classList.add('hidden');
       lastUndoSnapshot = null;
@@ -3777,7 +3829,7 @@
       if (!document.getElementById('urgent-alert-modal').classList.contains('hidden')) {
         renderUrgentAlertModalContent(isMidnightAlertMode);
       }
-      triggerUndoSnackbar(`✓ ส่งงาน "${item.subject}" เสร็จแล้ว`, prevActive, prevHistory);
+      triggerUndoSnackbar(`✓ ส่งงาน "${formatEnglishSubjectName(item.subject)}" เสร็จแล้ว`, prevActive, prevHistory);
     }
 
     function deleteActiveItem(id) {
@@ -3794,7 +3846,7 @@
       if (!document.getElementById('urgent-alert-modal').classList.contains('hidden')) {
         renderUrgentAlertModalContent(isMidnightAlertMode);
       }
-      triggerUndoSnackbar(`🗑️ ลบงาน "${item.subject}" แล้ว`, prevActive, prevHistory);
+      triggerUndoSnackbar(`🗑️ ลบงาน "${formatEnglishSubjectName(item.subject)}" แล้ว`, prevActive, prevHistory);
     }
 
     function restoreHistoryItem(id) {
@@ -3821,7 +3873,7 @@
       historyItems = historyItems.filter(x => x.id !== id);
       saveData();
       renderAll();
-      triggerUndoSnackbar(`🗑️ ลบประวัติ "${h.subject}" แล้ว`, prevActive, prevHistory);
+      triggerUndoSnackbar(`🗑️ ลบประวัติ "${formatEnglishSubjectName(h.subject)}" แล้ว`, prevActive, prevHistory);
     }
 
     function clearAllHistory() {
